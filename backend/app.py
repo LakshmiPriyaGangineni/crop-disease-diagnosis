@@ -20,6 +20,9 @@ if BASE_DIR not in sys.path:
 from flask import Flask, request, jsonify, send_file
 from flask_cors import CORS
 
+os.environ.setdefault("USE_TF", "0")
+os.environ.setdefault("TRANSFORMERS_NO_TF", "1")
+
 from inference.cnn_inference import (
     predict_image,
     load_model,
@@ -30,6 +33,7 @@ from rag.llm_service import answer_query, answer_query_with_cnn
 from rag.retriever import get_disease_entry
 
 # Approved Evaluation Paths (Strictly inside project directory)
+FRONTEND_DIR = os.path.join(BASE_DIR, "frontend")
 EVALUATION_DIR = os.path.join(BASE_DIR, "results", "cnn_evaluation")
 UNIFIED_SUMMARY_PATH = os.path.join(BASE_DIR, "results", "unified_dataset_summary.json")
 GOVERNMENT_SCHEMES_PATH = os.path.join(BASE_DIR, "rag", "government_schemes.json")
@@ -38,7 +42,7 @@ GOVERNMENT_SCHEMES_PATH = os.path.join(BASE_DIR, "rag", "government_schemes.json
 # Flask Application
 # =========================================
 
-app = Flask(__name__)
+app = Flask(__name__, static_folder=FRONTEND_DIR, static_url_path="")
 CORS(app)
 
 
@@ -56,11 +60,17 @@ def init_model():
 
 
 # =========================================
-# Home Route
+# Home & Health Routes
 # =========================================
 
 @app.route("/", methods=["GET"])
 def home():
+    """Serve the unified CropCure AI frontend entrypoint."""
+    return app.send_static_file("index.html")
+
+
+@app.route("/health", methods=["GET"])
+def health():
     return jsonify({
         "status": "success",
         "message": "CropCure AI backend is running",

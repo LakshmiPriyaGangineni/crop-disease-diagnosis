@@ -2,6 +2,9 @@
 // CropCure AI - Frontend JavaScript
 // =========================================
 
+// API Base URL (same-origin when served by python app.py; fallback for file://)
+const API_BASE_URL = window.location.protocol === "file:" ? "http://127.0.0.1:5000" : "";
+
 // State
 let currentPrediction = null;
 
@@ -363,7 +366,7 @@ if (analyzeButton) {
         formData.append("image", file);
 
         // Step 1: POST /predict
-        const response = await fetch("http://127.0.0.1:5000/predict", {
+        const response = await fetch(`${API_BASE_URL}/predict`, {
             method: "POST",
             body: formData
         });
@@ -564,7 +567,7 @@ async function fetchHealthAnalysis(question, prediction) {
             language: currentLang
         };
 
-        const response = await fetch("http://127.0.0.1:5000/chat", {
+        const response = await fetch(`${API_BASE_URL}/chat`, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -819,7 +822,7 @@ async function sendChatMessage() {
             payload.top3 = currentPrediction.top3;
         }
 
-        const response = await fetch("http://127.0.0.1:5000/chat", {
+        const response = await fetch(`${API_BASE_URL}/chat`, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -940,7 +943,7 @@ async function fetchEvaluationMetrics() {
     if (performanceContent) performanceContent.classList.add("hidden");
 
     try {
-        const response = await fetch("http://127.0.0.1:5000/evaluation");
+        const response = await fetch(`${API_BASE_URL}/evaluation`);
         const data = await response.json();
 
         if (!response.ok || data.status !== "success") {
@@ -1205,7 +1208,7 @@ async function fetchGovernmentSchemes() {
     if (!schemesGridContainer) return;
 
     try {
-        const response = await fetch("http://127.0.0.1:5000/schemes");
+        const response = await fetch(`${API_BASE_URL}/schemes`);
         const data = await response.json();
 
         if (!response.ok || data.status !== "success") {
@@ -1446,7 +1449,7 @@ async function executeNearbyShopSearch() {
     }
 
     try {
-        const queryUrl = `http://127.0.0.1:5000/shops/search?location=${encodeURIComponent(loc)}&category=${encodeURIComponent(currentShopCategory)}`;
+        const queryUrl = `${API_BASE_URL}/shops/search?location=${encodeURIComponent(loc)}&category=${encodeURIComponent(currentShopCategory)}`;
         const response = await fetch(queryUrl);
         const data = await response.json();
 
@@ -1674,7 +1677,7 @@ function initExpertsPage() {
         }
 
         try {
-            const queryUrl = `http://127.0.0.1:5000/experts/search?location=${encodeURIComponent(loc)}`;
+            const queryUrl = `${API_BASE_URL}/experts/search?location=${encodeURIComponent(loc)}`;
             const response = await fetch(queryUrl);
             const data = await response.json();
 
