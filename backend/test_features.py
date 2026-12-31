@@ -107,7 +107,7 @@ def test_language_catalog(client):
 
 @pytest.mark.parametrize("code", LANGUAGES)
 def test_language_reaches_chat_and_diagnosis(client, code, monkeypatch):
-    monkeypatch.delenv("INDICTRANS_MODEL_DIR", raising=False)
+    monkeypatch.setenv("INDICTRANS_MODEL_DIR", "")
     item = LANGUAGES[code]
     question = dict(message="Symptoms?", language=code + "-IN")
     with patch.object(llm_service, "get_api_key", return_value="dummy"), \
