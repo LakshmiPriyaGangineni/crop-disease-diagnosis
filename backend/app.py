@@ -6,6 +6,8 @@ import json
 import os
 import sys
 import urllib.parse
+import unicodedata
+from dotenv import load_dotenv
 
 # =========================================
 # Add Project Root to Python Path
@@ -23,12 +25,10 @@ from flask_cors import CORS
 os.environ.setdefault("USE_TF", "0")
 os.environ.setdefault("TRANSFORMERS_NO_TF", "1")
 
-from inference.cnn_inference import (
-    predict_image,
-    load_model,
-    InvalidImageError,
-    ModelLoadError,
-)
+load_dotenv(os.path.join(BASE_DIR, ".env"))
+from backend.suppliers import suppliers
+from backend.speech import synthesize, VOICES
+from rag.languages import LANGUAGES, normalize_language
 from rag.llm_service import answer_query, answer_query_with_cnn
 from rag.retriever import get_disease_entry
 
@@ -43,7 +43,8 @@ GOVERNMENT_SCHEMES_PATH = os.path.join(BASE_DIR, "rag", "government_schemes.json
 # =========================================
 
 app = Flask(__name__, static_folder=FRONTEND_DIR, static_url_path="")
-CORS(app)
+app.register_blueprint(suppliers)
+CORS(app, resources={r"/(?!api/).*": {"origins": "*"}})
 
 
 
@@ -53,6 +54,7 @@ CORS(app)
 
 def init_model():
     try:
+        from inference.cnn_inference import load_model
         load_model()
         print("CNN model initialized and verified successfully.")
     except Exception as exc:
@@ -97,6 +99,11 @@ def predict():
             "status": "error",
             "message": "No image selected"
         }), 400
+
+    try:
+        from inference.cnn_inference import predict_image, InvalidImageError, ModelLoadError
+    except ImportError:
+        return jsonify(status="error", message="Image model dependencies unavailable."), 503
 
     try:
         # Run CNN prediction via inference.cnn_inference.predict_image
@@ -156,7 +163,7 @@ def predict():
 def chat():
     data = request.get_json(silent=True)
 
-    if not data:
+    if not isinstance(data, dict) or not data:
         return jsonify({
             "success": False,
             "status": "error",
@@ -184,11 +191,7 @@ def chat():
     confidence = data.get("confidence")
     top3 = data.get("top3")
 
-    # Language selection (default: "en", supports "te" for Telugu, "hi" for Hindi)
-    raw_lang = data.get("language", "en")
-    language = str(raw_lang).strip().lower() if raw_lang else "en"
-    if language not in ("en", "te", "hi"):
-        language = "en"
+    language = normalize_language(data.get("language"))
 
     # If visual diagnosis info is provided, run grounded CNN + RAG + LLM flow
     if predicted_disease is not None or confidence is not None:
@@ -510,7 +513,7 @@ def search_nearby_shops():
         }), 400
 
     # Sanitize location string: max 100 chars, remove control characters
-    sanitized_location = "".join(c for c in raw_location if c.isalnum() or c in " ,.-_/")[:100].strip()
+    sanitized_location = "".join(c for c in raw_location if c.isalnum() or unicodedata.category(c).startswith("M") or c in " ,.-_/")[:100].strip()
     if not sanitized_location:
         return jsonify({
             "status": "error",
@@ -702,6 +705,23 @@ def search_local_experts():
 # Multilingual Support (Step 6)
 # =========================================
 
+@app.post("/api/speech")
+def speech():
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify(error="invalid"), 400
+    text = data.get("text")
+    language = data.get("language")
+    if not isinstance(text, str) or not text.strip() or len(text) > 2000:
+        return jsonify(error="invalid"), 400
+    if not isinstance(language, str) or language not in VOICES:
+        return jsonify(error="unsupported"), 422
+    audio = synthesize(text, language)
+    if not audio:
+        return jsonify(error="unavailable"), 503
+    return app.response_class(audio, mimetype="audio/wav", headers={"Cache-Control": "no-store"})
+
+
 @app.route("/languages", methods=["GET"])
 def get_languages():
     """Return supported languages for CropCure AI."""
@@ -709,11 +729,7 @@ def get_languages():
         "status": "success",
         "default": "en",
         "default_language": "en",
-        "languages": [
-            {"code": "en", "name": "English", "native_name": "English"},
-            {"code": "te", "name": "Telugu", "native_name": "తెలుగు"},
-            {"code": "hi", "name": "Hindi", "native_name": "हिन्दी"},
-        ]
+        "languages": list(LANGUAGES.values())
     }), 200
 
 
@@ -727,5 +743,5 @@ if __name__ == "__main__":
     app.run(
         host="127.0.0.1",
         port=5000,
-        debug=True
+        debug=False
     )

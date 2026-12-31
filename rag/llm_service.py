@@ -15,8 +15,10 @@ import pathlib
 from typing import Dict, List, Optional
 
 import httpx
+from dotenv import load_dotenv
 
-from rag.retriever import retrieve, retrieve_for_candidate, get_disease_entry
+from rag.retriever import retrieve, get_disease_entry, knowledge_records
+from rag.languages import LANGUAGES, normalize_language, localized_text, translate_answer
 
 BASE_DIR = pathlib.Path(__file__).resolve().parents[1]
 
@@ -41,27 +43,19 @@ SYSTEM_PROMPT = (
     "Strict rules: every statement must be directly supported by the "
     "retrieved context. Do not add extra tips, timing, weather or "
     "temperature advice, product types, 'key points', or general farming "
-    "knowledge from outside the context. Do not move prevention advice into "
-    "when the question asks only about symptoms, treatment or prevention, "
+    "knowledge from outside the context. When the question asks only about symptoms, treatment or prevention, "
     "answer only that part."
 )
 
 LANGUAGE_INSTRUCTIONS = {
-    "te": (
-        "\n\nLANGUAGE INSTRUCTION (TELUGU):\n"
-        "You must respond entirely in natural, fluent Telugu (తెలుగు).\n"
-        "Translate all symptoms, treatments, prevention measures, and candidate advice grounded strictly in the retrieved agricultural context into Telugu.\n"
-        "Keep the crop and disease names clear in Telugu script (you may mention the English term in parentheses if helpful).\n"
-        "Do NOT invent facts, remedies, dosages, or advice outside the provided agricultural context."
-    ),
-    "hi": (
-        "\n\nLANGUAGE INSTRUCTION (HINDI):\n"
-        "You must respond entirely in natural, fluent Hindi (हिन्दी / देवनागरी).\n"
-        "Translate all symptoms, treatments, prevention measures, and candidate advice grounded strictly in the retrieved agricultural context into Hindi.\n"
-        "Keep the crop and disease names clear in Hindi script (you may mention the English term in parentheses if helpful).\n"
-        "Do NOT invent facts, remedies, dosages, or advice outside the provided agricultural context."
-    ),
-    "en": ""
+    code: (
+        f"\n\nAnswer exclusively in {item['name']} ({item['native_name']}), "
+        "using its native script for the entire reply, including headings and warnings. "
+        "Use short sentences suitable for reading aloud to a farmer. "
+        "Do not use tables. Retain uncertainty and safety instructions. "
+        "Never invent additional facts, products or dosages."
+    )
+    for code, item in LANGUAGES.items()
 }
 
 UNCERTAINTY_WARNINGS = {
@@ -93,25 +87,14 @@ FALLBACK_MESSAGES = {
 # Configuration helpers
 # ---------------------------------------------------------------------------
 def _load_dotenv() -> None:
-    """Minimal .env loader (no extra dependency). Never overrides real env vars."""
-    env_path = BASE_DIR / ".env"
-    if not env_path.is_file():
-        return
-    with open(env_path, "r", encoding="utf-8") as f:
-        for line in f:
-            line = line.strip()
-            if not line or line.startswith("#") or "=" not in line:
-                continue
-            key, value = line.split("=", 1)
-            key = key.strip()
-            value = value.strip().strip('"').strip("'")
-            if key and key not in os.environ:
-                os.environ[key] = value
+    load_dotenv(BASE_DIR / ".env")
 
 
 def get_api_key() -> Optional[str]:
     """Return the configured Groq key, ignoring empty/placeholder values."""
     _load_dotenv()
+    if os.getenv("LLM_CHAT_URL"):
+        return os.getenv("LLM_API_KEY", "").strip() or None
     key = os.getenv("GROQ_API_KEY", "").strip()
     if not key or key == "your_groq_api_key_here":
         return None
@@ -120,6 +103,8 @@ def get_api_key() -> Optional[str]:
 
 def get_model_name() -> str:
     _load_dotenv()
+    if os.getenv("LLM_CHAT_URL"):
+        return os.getenv("LLM_MODEL") or "local"
     model = os.getenv("GROQ_MODEL", "").strip()
     if not model or model == "your_model_name_here":
         return DEFAULT_GROQ_MODEL
@@ -196,10 +181,10 @@ def call_groq(messages: List[Dict[str, str]], api_key: str, model: str) -> str:
         payload["reasoning_effort"] = "low"
     try:
         resp = httpx.post(
-            GROQ_API_URL,
+            os.getenv("LLM_CHAT_URL") or GROQ_API_URL,
             headers=headers,
             json=payload,
-            timeout=REQUEST_TIMEOUT_SECONDS,
+            timeout=float(os.getenv("LLM_TIMEOUT_SECONDS") or REQUEST_TIMEOUT_SECONDS),
         )
     except httpx.TimeoutException:
         raise LLMError("The LLM request timed out. Please try again.")
@@ -227,9 +212,30 @@ def call_groq(messages: List[Dict[str, str]], api_key: str, model: str) -> str:
         text = resp.json()["choices"][0]["message"]["content"]
     except (ValueError, KeyError, IndexError, TypeError):
         raise LLMError("The LLM API returned an unexpected response format.")
-    if not text or not text.strip():
+    if not isinstance(text, str):
+        raise LLMError("The LLM returned an empty response.")
+    if "</think>" in text:
+        text = text.split("</think>", 1)[1]
+    if not text.strip() or "<think>" in text:
         raise LLMError("The LLM returned an empty response.")
     return text.strip()
+
+
+def generate_answer(messages, api_key, language):
+    directory = os.getenv("INDICTRANS_MODEL_DIR")
+    translate = language != "en" and directory
+    if translate:
+        # Small local LLMs can mix scripts, especially in headings. In this
+        # mode use a dedicated translator for the complete grounded response.
+        system = messages[0]["content"].removesuffix(LANGUAGE_INSTRUCTIONS[language])
+        messages = [{"role": "system", "content": system + LANGUAGE_INSTRUCTIONS["en"]}, *messages[1:]]
+    answer = call_groq(messages, api_key, get_model_name())
+    if translate:
+        try:
+            answer = translate_answer(answer, language, directory)
+        except (ImportError, OSError, RuntimeError, ValueError) as exc:
+            raise LLMError(localized_text(language, "voice", "failed")) from exc
+    return answer
 
 
 # ---------------------------------------------------------------------------
@@ -241,8 +247,7 @@ def answer_query(user_query: str, top_k: int = 3, language: str = "en") -> dict:
     Returns ``{"success": bool, "answer": str, "sources": [...]}``; failures
     additionally carry an ``"error"`` string.
     """
-    if language not in ("en", "te", "hi"):
-        language = "en"
+    language = normalize_language(language)
 
     if not user_query or not str(user_query).strip():
         empty_msg = FALLBACK_MESSAGES["empty_query"].get(language, FALLBACK_MESSAGES["empty_query"]["en"])
@@ -254,7 +259,9 @@ def answer_query(user_query: str, top_k: int = 3, language: str = "en") -> dict:
         }
     user_query = str(user_query).strip()
 
-    results = retrieve(user_query, top_k=top_k)
+    # MiniLM ranks English text. Let the multilingual LLM select relevant
+    # records from the small corpus instead of ranking unfamiliar scripts.
+    results = retrieve(user_query, top_k=top_k) if language == "en" else knowledge_records()
     if not results:
         no_doc_msg = FALLBACK_MESSAGES["no_documents"].get(language, FALLBACK_MESSAGES["no_documents"]["en"])
         return {
@@ -278,7 +285,7 @@ def answer_query(user_query: str, top_k: int = 3, language: str = "en") -> dict:
         }
 
     try:
-        answer = call_groq(messages, api_key, get_model_name())
+        answer = generate_answer(messages, api_key, language)
     except LLMError as exc:
         return {
             "success": False,
@@ -397,7 +404,7 @@ def build_messages_with_cnn(
 
     instruction_note = ""
     if is_low_conf:
-        warn_tpl = UNCERTAINTY_WARNINGS.get(language, UNCERTAINTY_WARNINGS["en"])
+        warn_tpl = UNCERTAINTY_WARNINGS.get(language) or localized_text(language, "diagnosis", "uncertain_warning_desc")
         conf_pct_str = f"{float(confidence) * 100:.1f}" if confidence is not None else "< 50.0"
         localized_warn = warn_tpl.format(conf_pct=conf_pct_str)
         instruction_note = (
@@ -438,8 +445,7 @@ def answer_query_with_cnn(
     - When confidence >= 0.50 (primary), retrieves knowledge for the primary predicted disease.
     - Applies strict guardrails to prevent confirming treatments under uncertainty.
     """
-    if language not in ("en", "te", "hi"):
-        language = "en"
+    language = normalize_language(language)
 
     if not user_query or not str(user_query).strip():
         empty_msg = FALLBACK_MESSAGES["empty_query"].get(language, FALLBACK_MESSAGES["empty_query"]["en"])
@@ -472,10 +478,11 @@ def answer_query_with_cnn(
                 c_prob = None
 
             c_clean = c_class.replace("_", " ").strip()
-            c_results = retrieve_for_candidate(c_class, query=user_query, top_k=2)
+            entry = get_disease_entry(c_class)
+            c_results = ([{"data": entry, "score": 1.0}] if entry else [])
             has_info = len(c_results) > 0
 
-            cand_entry = get_disease_entry(c_class)
+            cand_entry = entry
             cand_info = {
                 "rank": idx + 1,
                 "class_name": c_class,
@@ -512,7 +519,11 @@ def answer_query_with_cnn(
         else:
             search_query = user_query
 
-        results = retrieve(search_query, top_k=top_k)
+        entry = get_disease_entry(clean_disease)
+        if language != "en":
+            results = [{"data": entry, "score": 1.0}] if entry else knowledge_records()
+        else:
+            results = retrieve(search_query, top_k=top_k)
         if not results and clean_disease:
             results = retrieve(user_query, top_k=top_k)
 
@@ -559,7 +570,7 @@ def answer_query_with_cnn(
         }
 
     try:
-        answer = call_groq(messages, api_key, get_model_name())
+        answer = generate_answer(messages, api_key, language)
     except LLMError as exc:
         return {
             "success": False,
@@ -570,7 +581,7 @@ def answer_query_with_cnn(
 
     warning = None
     if is_uncertain and confidence is not None:
-        warning_tpl = UNCERTAINTY_WARNINGS.get(language, UNCERTAINTY_WARNINGS["en"])
+        warning_tpl = UNCERTAINTY_WARNINGS.get(language) or localized_text(language, "diagnosis", "uncertain_warning_desc")
         conf_pct = f"{float(confidence) * 100:.1f}"
         warning = warning_tpl.format(conf_pct=conf_pct)
 

@@ -1409,11 +1409,11 @@ def run_tests():
         and "en" in lang_codes
         and "te" in lang_codes
         and "hi" in lang_codes
-        and len(languages_list) == 3
+        and len(set(lang_codes)) == 23
     )
 
     if test31_ok:
-        print("[PASS] TEST 31: GET /languages successfully returns English, Telugu, and Hindi metadata")
+        print("[PASS] TEST 31: GET /languages successfully returns all 23 language choices")
         passed += 1
     else:
         print("[FAIL] TEST 31: GET /languages endpoint check failed")
@@ -1593,7 +1593,9 @@ def run_tests():
     };
 
     const transPath = path.resolve('frontend', 'translations.js');
-    eval(fs.readFileSync(transPath, 'utf8'));
+    const {TRANSLATIONS, t, translateDisease, translateCrop} = require(transPath);
+    const codes = Object.keys(TRANSLATIONS);
+    if (codes.length !== 23) throw new Error("Expected all 23 locales");
 
     // 1. Verify TRANSLATIONS object structure
     if (!TRANSLATIONS.en || !TRANSLATIONS.te || !TRANSLATIONS.hi) {
@@ -1601,7 +1603,7 @@ def run_tests():
     }
 
     const expectedSections = ['nav', 'common', 'hero', 'diagnosis', 'cards', 'chat', 'schemes', 'shops', 'experts', 'about', 'crops', 'diseases'];
-    ['en', 'te', 'hi'].forEach(lang => {
+    codes.forEach(lang => {
         expectedSections.forEach(sec => {
             if (!TRANSLATIONS[lang][sec]) {
                 throw new Error(`Missing section '${sec}' in language '${lang}'`);
@@ -1609,7 +1611,7 @@ def run_tests():
         });
     });
 
-    // 2. Verify all 17 CNN classes are present in diseases for all 3 languages
+    // 2. Verify all 17 CNN classes in every language.
     const cnnClasses = [
         "Apple_Healthy", "Apple_Rust", "Apple_Scab",
         "Corn_Gray_Leaf_Spot", "Corn_Leaf_Blight", "Corn_Leaf_Rust",
@@ -1617,7 +1619,7 @@ def run_tests():
         "Tomato_Bacterial_Spot", "Tomato_Early_Blight", "Tomato_Late_Blight", "Tomato_Leaf_Mold", "Tomato_Septoria_Leaf_Spot", "Tomato_Healthy"
     ];
 
-    ['en', 'te', 'hi'].forEach(lang => {
+    codes.forEach(lang => {
         cnnClasses.forEach(cls => {
             if (!TRANSLATIONS[lang].diseases[cls]) {
                 throw new Error(`Missing translation for disease '${cls}' in language '${lang}'`);
@@ -1631,14 +1633,12 @@ def run_tests():
     }
 
     // 4. Test translation function output in Telugu and Hindi
-    setLanguage('te');
-    const teDisease = translateDisease('Tomato_Early_Blight');
+    const teDisease = translateDisease('Tomato_Early_Blight', 'te');
     if (!teDisease || teDisease.includes('Tomato_Early_Blight')) {
         throw new Error(`Failed to translate Tomato_Early_Blight to Telugu: got ${teDisease}`);
     }
 
-    setLanguage('hi');
-    const hiDisease = translateDisease('Potato_Late_Blight');
+    const hiDisease = translateDisease('Potato_Late_Blight', 'hi');
     if (!hiDisease || hiDisease.includes('Potato_Late_Blight')) {
         throw new Error(`Failed to translate Potato_Late_Blight to Hindi: got ${hiDisease}`);
     }
@@ -1873,9 +1873,11 @@ def run_tests():
     global.localStorage = { getItem: () => "en", setItem: () => {} };
 
     const transPath = path.resolve('frontend', 'translations.js');
-    eval(fs.readFileSync(transPath, 'utf8'));
+    const {TRANSLATIONS, t, translateDisease, translateCrop} = require(transPath);
+    const codes = Object.keys(TRANSLATIONS);
+    if (codes.length !== 23) throw new Error("Expected all 23 locales");
 
-    ['en', 'te', 'hi'].forEach(lang => {
+    codes.forEach(lang => {
         if (!TRANSLATIONS[lang] || !TRANSLATIONS[lang].experts) {
             throw new Error(`Language '${lang}' is missing 'experts' dictionary!`);
         }
