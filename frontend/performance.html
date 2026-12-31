@@ -3,10 +3,11 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
     <title>CropCure AI | Model Performance & Evaluation Metrics</title>
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="features.css">
+    <link rel="stylesheet" href="mobile.css">
     <link rel="icon" href="leaf.svg" type="image/svg+xml">
 </head>
 
@@ -40,7 +41,12 @@
                     <option value="en">English</option>
                 </select>
             </div>
-            <button id="accountButton" class="action" data-i18n="account.login">Sign in</button>
+            <button id="accountButton" class="action" type="button" aria-haspopup="dialog">
+                <svg class="account-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <circle cx="12" cy="8" r="4"/><path d="M4 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2"/>
+                </svg>
+                <span data-i18n="account.login">Sign in</span>
+            </button>
         </div>
 
     </header>
@@ -66,27 +72,33 @@
             <div class="performance-container">
 
                 <!-- Technical Reviewer Notice -->
-                <div class="technical-audience-banner">
-                    <div class="banner-text">
-                        <span class="banner-icon">🔬</span>
-                        <div>
-                            <strong data-i18n="pages.intended_for_project_reviewers_researchers">Intended for Project Reviewers, Researchers & Technical Evaluators:</strong><br> <span data-i18n="pages.this_dedicated_page_provides_detailed">This dedicated page provides detailed offline metrics, per-class sensitivity, sample counts, and confusion matrix analysis. For farmer crop health diagnosis and treatment advice, visit the main Diagnosis page.</span> </div>
-                    </div>
+                <details class="technical-audience-banner advisory" open>
+                    <summary>
+                        <span class="banner-text">
+                            <span class="banner-icon">🔬</span>
+                            <strong data-i18n="pages.intended_for_project_reviewers_researchers">Intended for Project Reviewers, Researchers & Technical Evaluators:</strong>
+                        </span>
+                    </summary>
+                    <p class="banner-text" data-i18n="pages.this_dedicated_page_provides_detailed">This dedicated page provides detailed offline metrics, per-class sensitivity, sample counts, and confusion matrix analysis. For farmer crop health diagnosis and treatment advice, visit the main Diagnosis page.</p>
                     <a href="index.html#diagnosis" class="banner-link" data-i18n="pages.return_to_farmer_diagnosis">← Return to Farmer Diagnosis</a>
-                </div>
+                </details>
 
                 <!-- Offline Evaluation Disclaimer -->
-                <div class="performance-disclaimer-card">
-                    <div class="disclaimer-icon">ℹ️</div>
+                <details class="performance-disclaimer-card advisory" open>
+                    <summary>
+                        <span class="disclaimer-text">
+                            <span class="disclaimer-icon">ℹ️</span>
+                            <strong data-i18n="pages.offline_test_set_evaluation_disclaimer">Offline Test-Set Evaluation Disclaimer:</strong>
+                        </span>
+                    </summary>
                     <div class="disclaimer-text">
-                        <strong data-i18n="pages.offline_test_set_evaluation_disclaimer">Offline Test-Set Evaluation Disclaimer:</strong>
                         <p id="evaluationDisclaimer" data-i18n="pages.these_metrics_reflect_benchmark_performance">
                             These metrics reflect benchmark performance evaluated offline on the unified test dataset (1,903 images across 17 classes).
                             While high test accuracy demonstrates strong generalized visual recognition across supported classes, offline metrics
                             do not guarantee that an individual real-world prediction is correct, especially under varied field lighting, symptom overlap, or unsupported sample conditions.
                         </p>
                     </div>
-                </div>
+                </details>
 
                 <!-- Loading State -->
                 <div id="performanceLoading" class="performance-loading">

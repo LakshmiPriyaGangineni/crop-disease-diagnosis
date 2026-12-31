@@ -124,6 +124,12 @@ python app.py
 
 Visit [http://localhost:5000](http://localhost:5000) in a browser. Use the Flask origin for pages, language files and API calls. For image diagnosis, provide the existing trained checkpoint at `models/best_model.pth`. The account, supplier and text chat features work independently of the image checkpoint.
 
+### Compact mobile layout
+
+At widths up to 960 CSS pixels, the menu button opens all eight navigation links. The language selector stays in the header. On phones up to 540 pixels wide, tap the person icon to sign in or manage your account. Open **Nearby shops** and select **Become a supplier** to register a fertilizer shop.
+
+Tap a notice heading to read the full guidance. After choosing a leaf image, the upload area shrinks to keep the preview and analysis button together. In landscape on short screens, the assistant places the voice controls beside the conversation. Wide performance tables scroll inside their own cards.
+
 ### Languages and speech
 
 The language list lives in `frontend/languages.json` and translations in `frontend/locales/`. New translations were generated with AI4Bharat IndicTrans2 (Gala et al., TMLR 2023) and need fluent-speaker review. Some source records, technical metrics and external sites remain in their original language.

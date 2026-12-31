@@ -3,10 +3,11 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
     <title>CropCure AI | Government Agricultural Schemes & Subsidies</title>
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="features.css">
+    <link rel="stylesheet" href="mobile.css">
     <link rel="icon" href="leaf.svg" type="image/svg+xml">
 </head>
 
@@ -40,7 +41,12 @@
                     <option value="en">English</option>
                 </select>
             </div>
-            <button id="accountButton" class="action" data-i18n="account.login">Sign in</button>
+            <button id="accountButton" class="action" type="button" aria-haspopup="dialog">
+                <svg class="account-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <circle cx="12" cy="8" r="4"/><path d="M4 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2"/>
+                </svg>
+                <span data-i18n="account.login">Sign in</span>
+            </button>
         </div>
 
     </header>
@@ -66,15 +72,15 @@
             <div class="schemes-container">
 
                 <!-- Official Verification & Disclaimer Banner -->
-                <div class="schemes-banner">
+                <details class="schemes-banner advisory" open>
 
-                    <div class="schemes-banner-header">
-                        <div class="schemes-banner-title">
+                    <summary>
+                        <span class="schemes-banner-title">
                             <span>🏛️</span>
                             <span data-i18n="pages.verified_official_portals_directory">Verified Official Portals Directory</span>
-                        </div>
+                        </span>
                         <span class="schemes-banner-badge" data-i18n="pages.curated_verified_october_2026">Curated & Verified · October 2026</span>
-                    </div>
+                    </summary>
 
                     <p class="schemes-banner-text" data-i18n="pages.this_directory_compiles_authentic_central">
                         This directory compiles authentic central government agricultural initiatives for educational and agricultural assistance.
@@ -112,7 +118,7 @@
                     <div style="font-size: 0.82rem; color: #6b7280; line-height: 1.5; border-top: 1px dashed #e5e7eb; padding-top: 10px;">
                         ⚠️ <strong data-i18n="pages.directory_limitations_safety_notice">Directory Limitations & Safety Notice:</strong> <span data-i18n="pages.information_is_curated_from_official">Information is curated from official Government of India sources as of October 2026 and is not dynamically scraped or updated live at runtime. Scheme criteria, seasonal cut-off dates, and state-wise allocations vary. CropCure AI does not collect application fees or sensitive personal/financial credentials. Always verify current notices and submit official applications directly on authorized government websites or at local CSC centers.</span> </div>
 
-                </div>
+                </details>
 
 
                 <!-- Search and Filter Controls -->

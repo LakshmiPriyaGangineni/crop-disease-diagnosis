@@ -3,10 +3,11 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
     <title>CropCure AI | Agriculture Expert Support</title>
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="features.css">
+    <link rel="stylesheet" href="mobile.css">
     <link rel="icon" href="leaf.svg" type="image/svg+xml">
 </head>
 
@@ -40,7 +41,12 @@
                     <option value="en">English</option>
                 </select>
             </div>
-            <button id="accountButton" class="action" data-i18n="account.login">Sign in</button>
+            <button id="accountButton" class="action" type="button" aria-haspopup="dialog">
+                <svg class="account-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <circle cx="12" cy="8" r="4"/><path d="M4 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2"/>
+                </svg>
+                <span data-i18n="account.login">Sign in</span>
+            </button>
         </div>
 
     </header>
@@ -66,14 +72,14 @@
             <div class="experts-container">
 
                 <!-- Transparency & Safety Advisory Banner -->
-                <div class="expert-banner">
-                    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
-                        <div class="expert-banner-title">
+                <details class="expert-banner advisory" open>
+                    <summary>
+                        <span class="expert-banner-title">
                             <span>🛡️</span>
                             <span data-i18n="experts.banner_title">Official Agricultural Advisory & Preliminary Prediction Notice</span>
-                        </div>
+                        </span>
                         <span class="expert-banner-badge" data-i18n="pages.academic_safety_guidelines">Academic & Safety Guidelines</span>
-                    </div>
+                    </summary>
 
                     <p class="expert-banner-text" data-i18n="experts.banner_text">
                         CropCure AI provides computer-vision based preliminary assessments. Machine-learning predictions
@@ -89,7 +95,7 @@
                         <div class="expert-safety-item">
                             🔒 <strong data-i18n="pages.privacy_assured">Privacy Assured:</strong> <span data-i18n="pages.device_location_is_optional_crop">Device location is optional. Crop images and consultation notes stay strictly on your local browser and are never uploaded to third parties without your action.</span> </div>
                     </div>
-                </div>
+                </details>
 
 
                 <!-- National Kisan Call Centre Highlight Box -->
@@ -100,7 +106,7 @@
                             <div>
                                 <h3 data-i18n="experts.kcc_title">National Kisan Call Centre (Toll-Free Hotline)</h3>
                                 <p class="kcc-hotline-number">
-                                    <span data-i18n="experts.kcc_number">1800-180-1551</span>
+                                    <a href="tel:18001801551" dir="ltr" data-i18n="experts.kcc_number">1800-180-1551</a>
                                     <span class="kcc-status-pill" data-i18n="pages.toll_free_all_india">● Toll-Free All India</span>
                                 </p>
                             </div>

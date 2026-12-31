@@ -41,7 +41,7 @@ function status(key) {
 
 function updateUser(value) {
     user = value;
-    label(accountButton, user ? "account.profile" : "account.login");
+    label(accountButton.querySelector("span"), user ? "account.profile" : "account.login");
 }
 
 async function init() {

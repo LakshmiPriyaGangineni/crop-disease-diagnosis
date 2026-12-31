@@ -103,19 +103,6 @@ input[type=checkbox] { accent-color: var(--primary-green); width: 18px; height: 
     .navbar nav { order: 3; width: 100%; flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; gap: 10px; }
     section[id] { scroll-margin-top: 155px; }
 }
-@media (max-width: 620px) {
-    .navbar { padding: 10px 14px 4px; }
-    .navbar .logo { font-size: 1rem; gap: 4px; }
-    .nav-actions { gap: 6px; }
-    .nav-actions .lang-selector-wrapper { padding: 5px; }
-    .globe-icon { display: none; }
-    .language-dropdown { max-width: 22vw; }
-    #accountButton { padding: 6px 9px; font-size: .84rem; max-width: 28vw; min-height: 36px; }
-    .hero-voice { margin: 10px auto 0; width: fit-content; display: flex; }
-    .shop-form { grid-template-columns: minmax(0, 1fr); }
-    .account-modal, .supplier-callout, #directory, .chat-messages { padding: 18px; }
-    .voice-controls { padding: 14px; }
-}
 @media (max-width: 900px) {
     main, footer, .account-modal { overflow-wrap: anywhere; }
     main button, main a, main [class*="badge"], main [class*="pill"], main select {

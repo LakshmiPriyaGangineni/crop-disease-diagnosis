@@ -1907,9 +1907,52 @@ function initExpertsPage() {
     }
 }
 
+function initCompactLayout() {
+    const nav = document.querySelector(".navbar nav");
+    const compact = window.matchMedia("(max-width: 960px)");
+    const toggle = document.createElement("button");
+    toggle.className = "nav-toggle";
+    toggle.type = "button";
+    toggle.dataset.i18nLabel = "nav.menu";
+    toggle.setAttribute("aria-label", "Menu");
+    nav.id = "primaryNavigation";
+    toggle.setAttribute("aria-controls", nav.id);
+    toggle.setAttribute("aria-expanded", "false");
+    nav.before(toggle);
+
+    const isOpen = () => toggle.getAttribute("aria-expanded") === "true";
+    const close = () => toggle.setAttribute("aria-expanded", "false");
+    toggle.addEventListener("click", () => toggle.setAttribute("aria-expanded", String(!isOpen())));
+    nav.addEventListener("click", event => {
+        if (event.target.closest("a")) close();
+    });
+    function closeOutside(event) {
+        if (isOpen() && !nav.contains(event.target) && !toggle.contains(event.target)) close();
+    }
+    document.addEventListener("click", closeOutside);
+    document.addEventListener("focusin", closeOutside);
+    document.addEventListener("keydown", event => {
+        if (isOpen() && event.key === "Escape") {
+            close();
+            toggle.focus();
+        }
+    });
+    compact.addEventListener("change", close);
+    imagePreview?.addEventListener("load", () => {
+        if (compact.matches) previewContainer.scrollIntoView({block: "nearest"});
+    });
+
+    // Keep a reader's choice when rotating the phone.
+    if (compact.matches) {
+        document.querySelectorAll("details.advisory").forEach(notice => notice.open = false);
+    }
+}
+
 // Automatically load page components when DOM is ready
 async function initPage() {
+    initCompactLayout();
     await window.languagesReady;
+    applyTranslations(getCurrentLanguage(), document.querySelector(".navbar"));
 
     fetchEvaluationMetrics();
     fetchGovernmentSchemes();
