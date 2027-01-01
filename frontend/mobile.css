@@ -211,11 +211,14 @@
     .footer-dot { display: none; }
 }
 
-@media (max-width: 540px) {
+@media (max-width: 640px) {
     #accountButton { width: 44px; height: 44px; padding: 0; }
     .account-icon { display: block; }
     /* Preserve the localized sign-in/profile name for assistive technology. */
     #accountButton span { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+}
+
+@media (max-width: 540px) {
     .shop-form label:has(:is([name=store], [name=phone], [name=address], [name=city])) { grid-column: 1 / -1; }
 }
 
