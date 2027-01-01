@@ -3,9 +3,12 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
     <title>CropCure AI | Agriculture Expert Support</title>
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="features.css">
+    <link rel="stylesheet" href="mobile.css">
+    <link rel="icon" href="leaf.svg" type="image/svg+xml">
 </head>
 
 <body>
@@ -31,13 +34,19 @@
             <a href="index.html#about" data-i18n="nav.about">About</a>
         </nav>
 
-        <div class="lang-selector-wrapper">
-            <span class="globe-icon" aria-hidden="true">🌐</span>
-            <select id="languageSelector" class="language-dropdown" aria-label="Select Language">
-                <option value="en">English</option>
-                <option value="te">తెలుగు (Telugu)</option>
-                <option value="hi">हिन्दी (Hindi)</option>
-            </select>
+        <div class="nav-actions">
+            <div class="lang-selector-wrapper">
+                <span class="globe-icon" aria-hidden="true">🌐</span>
+                <select id="languageSelector" class="language-dropdown" aria-label="Language" data-i18n-label="voice.language">
+                    <option value="en">English</option>
+                </select>
+            </div>
+            <button id="accountButton" class="action" type="button" aria-haspopup="dialog">
+                <svg class="account-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <circle cx="12" cy="8" r="4"/><path d="M4 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2"/>
+                </svg>
+                <span data-i18n="account.login">Sign in</span>
+            </button>
         </div>
 
     </header>
@@ -63,14 +72,14 @@
             <div class="experts-container">
 
                 <!-- Transparency & Safety Advisory Banner -->
-                <div class="expert-banner">
-                    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
-                        <div class="expert-banner-title">
+                <details class="expert-banner advisory" open>
+                    <summary>
+                        <span class="expert-banner-title">
                             <span>🛡️</span>
                             <span data-i18n="experts.banner_title">Official Agricultural Advisory & Preliminary Prediction Notice</span>
-                        </div>
-                        <span class="expert-banner-badge">Academic & Safety Guidelines</span>
-                    </div>
+                        </span>
+                        <span class="expert-banner-badge" data-i18n="pages.academic_safety_guidelines">Academic & Safety Guidelines</span>
+                    </summary>
 
                     <p class="expert-banner-text" data-i18n="experts.banner_text">
                         CropCure AI provides computer-vision based preliminary assessments. Machine-learning predictions
@@ -80,16 +89,13 @@
 
                     <div class="expert-safety-grid">
                         <div class="expert-safety-item">
-                            🔬 <strong>Preliminary Screening:</strong> Visual diagnosis models classify image patterns but cannot inspect roots, stem vascular bundles, soil moisture, or microscopic spore structures.
-                        </div>
+                            🔬 <strong data-i18n="pages.preliminary_screening">Preliminary Screening:</strong> <span data-i18n="pages.visual_diagnosis_models_classify_image">Visual diagnosis models classify image patterns but cannot inspect roots, stem vascular bundles, soil moisture, or microscopic spore structures.</span> </div>
                         <div class="expert-safety-item">
-                            🧪 <strong>No Auto-Pesticides:</strong> CropCure AI strictly avoids prescribing chemical pesticide doses. Only qualified extension officers can calculate safe field dosage rates.
-                        </div>
+                            🧪 <strong data-i18n="pages.no_auto_pesticides">No Auto-Pesticides:</strong> <span data-i18n="pages.cropcure_ai_strictly_avoids_prescribing">CropCure AI strictly avoids prescribing chemical pesticide doses. Only qualified extension officers can calculate safe field dosage rates.</span> </div>
                         <div class="expert-safety-item">
-                            🔒 <strong>Privacy Assured:</strong> Device location is optional. Crop images and consultation notes stay strictly on your local browser and are never uploaded to third parties without your action.
-                        </div>
+                            🔒 <strong data-i18n="pages.privacy_assured">Privacy Assured:</strong> <span data-i18n="pages.device_location_is_optional_crop">Device location is optional. Crop images and consultation notes stay strictly on your local browser and are never uploaded to third parties without your action.</span> </div>
                     </div>
-                </div>
+                </details>
 
 
                 <!-- National Kisan Call Centre Highlight Box -->
@@ -100,8 +106,8 @@
                             <div>
                                 <h3 data-i18n="experts.kcc_title">National Kisan Call Centre (Toll-Free Hotline)</h3>
                                 <p class="kcc-hotline-number">
-                                    <span data-i18n="experts.kcc_number">1800-180-1551</span>
-                                    <span class="kcc-status-pill">● Toll-Free All India</span>
+                                    <a href="tel:18001801551" dir="ltr" data-i18n="experts.kcc_number">1800-180-1551</a>
+                                    <span class="kcc-status-pill" data-i18n="pages.toll_free_all_india">● Toll-Free All India</span>
                                 </p>
                             </div>
                         </div>
@@ -125,7 +131,7 @@
                         <a href="tel:18001801551" class="btn-call-kcc" data-i18n="experts.kcc_action">
                             📞 Call Toll-Free 1800-180-1551
                         </a>
-                        <a href="https://farmer.gov.in" target="_blank" rel="noopener noreferrer" class="btn-kcc-portal">
+                        <a href="https://farmer.gov.in" target="_blank" rel="noopener noreferrer" class="btn-kcc-portal" data-i18n="pages.visit_kisan_portal">
                             Visit Kisan Portal ↗
                         </a>
                     </div>
@@ -193,14 +199,14 @@
                                 <span class="inst-icon">🏛️</span>
                                 <div>
                                     <h4 data-i18n="experts.kvk_title">Krishi Vigyan Kendras (KVKs)</h4>
-                                    <span class="inst-badge">730+ Centers in India</span>
+                                    <span class="inst-badge" data-i18n="pages.730_centers_in_india">730+ Centers in India</span>
                                 </div>
                             </div>
                             <p data-i18n="experts.kvk_desc">
                                 Network of 730+ ICAR agricultural science centres located in nearly every rural district of India. Provides hands-on crop diagnosis, soil testing, and technology demonstration.
                             </p>
                             <div class="inst-card-links">
-                                <a href="https://kvk.icar.gov.in" target="_blank" rel="noopener noreferrer" class="inst-link">
+                                <a href="https://kvk.icar.gov.in" target="_blank" rel="noopener noreferrer" class="inst-link" data-i18n="pages.official_icar_kvk_portal">
                                     Official ICAR KVK Portal ↗
                                 </a>
                             </div>
@@ -212,14 +218,14 @@
                                 <span class="inst-icon">🏢</span>
                                 <div>
                                     <h4 data-i18n="experts.dept_title">State Agriculture Departments & Krishi Bhavans</h4>
-                                    <span class="inst-badge">District & Block Level</span>
+                                    <span class="inst-badge" data-i18n="pages.district_block_level">District & Block Level</span>
                                 </div>
                             </div>
                             <p data-i18n="experts.dept_desc">
                                 District Agriculture Officers (DAO) and Block-level Agriculture Development Officers (ADO) providing field inspections, input subsidy verification, and subsidized pest control.
                             </p>
                             <div class="inst-card-links">
-                                <a href="https://agricoop.nic.in" target="_blank" rel="noopener noreferrer" class="inst-link">
+                                <a href="https://agricoop.nic.in" target="_blank" rel="noopener noreferrer" class="inst-link" data-i18n="pages.dept_of_agriculture_portal">
                                     Dept of Agriculture Portal ↗
                                 </a>
                             </div>
@@ -231,14 +237,14 @@
                                 <span class="inst-icon">🎓</span>
                                 <div>
                                     <h4 data-i18n="experts.univ_title">Agricultural Universities (SAUs) & ICAR Institutes</h4>
-                                    <span class="inst-badge">Specialist Plant Pathology Clinics</span>
+                                    <span class="inst-badge" data-i18n="pages.specialist_plant_pathology_clinics">Specialist Plant Pathology Clinics</span>
                                 </div>
                             </div>
                             <p data-i18n="experts.univ_desc">
                                 State Agricultural Universities and national research institutes offering specialized plant pathology clinics, diagnostic laboratories, and crop management guidelines.
                             </p>
                             <div class="inst-card-links">
-                                <a href="https://icar.org.in" target="_blank" rel="noopener noreferrer" class="inst-link">
+                                <a href="https://icar.org.in" target="_blank" rel="noopener noreferrer" class="inst-link" data-i18n="pages.icar_central_portal">
                                     ICAR Central Portal ↗
                                 </a>
                             </div>
@@ -276,7 +282,7 @@
                             id="clearExpertLocationBtn"
                             class="clear-search-btn"
                             style="display: none;"
-                        >
+                         data-i18n="pages.clear_more">
                             ✕ Clear
                         </button>
                     </div>
@@ -302,13 +308,13 @@
                         </h4>
 
                         <div class="expert-links-grid">
-                            <a id="btnMapsKvk" href="#" target="_blank" rel="noopener noreferrer" class="btn-expert-action">
+                            <a id="btnMapsKvk" href="#" target="_blank" rel="noopener noreferrer" class="btn-expert-action" data-i18n="pages.find_nearby_kvks_on_google">
                                 🗺️ Find Nearby KVKs on Google Maps ↗
                             </a>
-                            <a id="btnMapsDept" href="#" target="_blank" rel="noopener noreferrer" class="btn-expert-action">
+                            <a id="btnMapsDept" href="#" target="_blank" rel="noopener noreferrer" class="btn-expert-action" data-i18n="pages.find_district_agriculture_office_on">
                                 🏛️ Find District Agriculture Office on Maps ↗
                             </a>
-                            <a id="btnPortalKvk" href="https://kvk.icar.gov.in" target="_blank" rel="noopener noreferrer" class="btn-expert-action">
+                            <a id="btnPortalKvk" href="https://kvk.icar.gov.in" target="_blank" rel="noopener noreferrer" class="btn-expert-action" data-i18n="pages.open_icar_kvk_directory_portal">
                                 🌐 Open ICAR KVK Directory Portal ↗
                             </a>
                             <a href="tel:18001801551" class="btn-expert-action">
@@ -333,7 +339,7 @@
 
                     <div class="summary-form-grid">
                         <div class="form-group">
-                            <label for="summaryDate">Consultation Date:</label>
+                            <label for="summaryDate" data-i18n="pages.consultation_date">Consultation Date:</label>
                             <input type="date" id="summaryDate" class="summary-input" />
                         </div>
 
@@ -437,7 +443,9 @@
 
     <!-- Translations & Application Scripts -->
     <script src="translations.js"></script>
+    <script src="voice.js"></script>
     <script src="script.js"></script>
+    <script src="account.bundle.js"></script>
 
 </body>
 

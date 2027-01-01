@@ -2,10 +2,9 @@ import json
 import os
 import pathlib
 import pickle
+import re
 
-import faiss
-import numpy as np
-from sentence_transformers import SentenceTransformer
+from functools import lru_cache
 
 # ---------------------------------------------------------------------------
 # Configuration
@@ -60,12 +59,16 @@ def _make_documents(diseases_list: list) -> list:
     return docs
 
 # Load the embedding model once – it is relatively heavy but can be reused.
-_model = SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2")
+@lru_cache(maxsize=1)
+def _model():
+    from sentence_transformers import SentenceTransformer
+    return SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2")
 
-def _embed_texts(texts: list) -> np.ndarray:
+
+def _embed_texts(texts: list):
     """Encode a list of texts into normalized ``float32`` embeddings.
     """
-    return _model.encode(
+    return _model().encode(
         texts,
         convert_to_numpy=True,
         normalize_embeddings=True,
@@ -92,6 +95,7 @@ def build_faiss_index(diseases_list: list = None) -> tuple:
     documents = _make_documents(diseases_list)
     embeddings = _embed_texts(documents)
     dimension = embeddings.shape[1]
+    import faiss
     index = faiss.IndexFlatIP(dimension)
     index.add(embeddings)
     # Persist index and accompanying metadata for fast reloads.
@@ -100,12 +104,14 @@ def build_faiss_index(diseases_list: list = None) -> tuple:
         pickle.dump({"documents": documents, "entries": diseases_list}, mf)
     return index, documents, diseases_list
 
+@lru_cache(maxsize=1)
 def load_faiss_index() -> tuple:
     """Load an existing FAISS index and its metadata.
 
     If the index files are missing, they are built on‑the‑fly.
     """
     if os.path.exists(FAISS_INDEX_PATH) and os.path.exists(METADATA_PATH):
+        import faiss
         index = faiss.read_index(FAISS_INDEX_PATH)
         with open(METADATA_PATH, "rb") as mf:
             meta = pickle.load(mf)
@@ -113,8 +119,13 @@ def load_faiss_index() -> tuple:
     # Fallback – create a fresh index.
     return build_faiss_index()
 
-# Load (or create) the index at import time – this is cheap after the first run.
-index, _documents, _entries = load_faiss_index()
+_entries = _load_data()
+
+
+def knowledge_records():
+    """The compact English reference set for cross-language questions."""
+    return [{"data": item, "score": 0.0} for item in _entries]
+
 
 # ---------------------------------------------------------------------------
 # Public retrieval API
@@ -136,16 +147,27 @@ def retrieve(query: str, top_k: int = 3) -> list:
     """
     if not query:
         return []
-    # Encode query
-    query_emb = _embed_texts([query])
+    # The web app can still answer questions without the optional vector model.
+    try:
+        index, _, entries = load_faiss_index()
+        query_emb = _embed_texts([query])
+    except (ImportError, OSError):
+        words = set(re.findall(r"\w+", query.lower()))
+        def rank(record):
+            entry = record["data"]
+            return len(words.intersection(entry["disease"].lower().split())) * 3 + len(
+                words.intersection(" ".join(entry["symptoms"]).lower().split())
+            )
+        return sorted(knowledge_records(), key=rank, reverse=True)[:top_k]
+
     # Retrieve a larger candidate set for re‑ranking with disease name boost
     raw_k = max(top_k * 5, 10)
     scores, indices = index.search(query_emb, raw_k)
     results = []
     query_lc = query.lower()
     for score, idx in zip(scores[0], indices[0]):
-        if 0 <= idx < len(_entries):
-            entry = _entries[int(idx)]
+        if 0 <= idx < len(entries):
+            entry = entries[int(idx)]
             boost = 0.0
             disease_name = entry.get('disease', '').lower()
             if disease_name and disease_name in query_lc:

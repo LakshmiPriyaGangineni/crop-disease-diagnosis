@@ -3,9 +3,12 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
     <title>CropCure AI | Government Agricultural Schemes & Subsidies</title>
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="features.css">
+    <link rel="stylesheet" href="mobile.css">
+    <link rel="icon" href="leaf.svg" type="image/svg+xml">
 </head>
 
 <body>
@@ -31,13 +34,19 @@
             <a href="index.html#about" data-i18n="nav.about">About</a>
         </nav>
 
-        <div class="lang-selector-wrapper">
-            <span class="globe-icon" aria-hidden="true">🌐</span>
-            <select id="languageSelector" class="language-dropdown" aria-label="Select Language">
-                <option value="en">English</option>
-                <option value="te">తెలుగు (Telugu)</option>
-                <option value="hi">हिन्दी (Hindi)</option>
-            </select>
+        <div class="nav-actions">
+            <div class="lang-selector-wrapper">
+                <span class="globe-icon" aria-hidden="true">🌐</span>
+                <select id="languageSelector" class="language-dropdown" aria-label="Language" data-i18n-label="voice.language">
+                    <option value="en">English</option>
+                </select>
+            </div>
+            <button id="accountButton" class="action" type="button" aria-haspopup="dialog">
+                <svg class="account-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <circle cx="12" cy="8" r="4"/><path d="M4 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2"/>
+                </svg>
+                <span data-i18n="account.login">Sign in</span>
+            </button>
         </div>
 
     </header>
@@ -63,23 +72,23 @@
             <div class="schemes-container">
 
                 <!-- Official Verification & Disclaimer Banner -->
-                <div class="schemes-banner">
+                <details class="schemes-banner advisory" open>
 
-                    <div class="schemes-banner-header">
-                        <div class="schemes-banner-title">
+                    <summary>
+                        <span class="schemes-banner-title">
                             <span>🏛️</span>
-                            <span>Verified Official Portals Directory</span>
-                        </div>
-                        <span class="schemes-banner-badge">Curated & Verified · October 2026</span>
-                    </div>
+                            <span data-i18n="pages.verified_official_portals_directory">Verified Official Portals Directory</span>
+                        </span>
+                        <span class="schemes-banner-badge" data-i18n="pages.curated_verified_october_2026">Curated & Verified · October 2026</span>
+                    </summary>
 
-                    <p class="schemes-banner-text">
+                    <p class="schemes-banner-text" data-i18n="pages.this_directory_compiles_authentic_central">
                         This directory compiles authentic central government agricultural initiatives for educational and agricultural assistance.
                         All scheme details, eligibility guidelines, benefits, and application pathways are curated directly from authorized Government of India portals.
                     </p>
 
                     <div class="schemes-official-portals">
-                        <strong>Official Central Portals:</strong>
+                        <strong data-i18n="pages.official_central_portals">Official Central Portals:</strong>
                         <a href="https://agriwelfare.gov.in/" target="_blank" rel="noopener noreferrer" class="portal-tag">
                             DA&FW (agriwelfare.gov.in) ↗
                         </a>
@@ -96,21 +105,20 @@
 
                     <div class="schemes-helplines">
                         <div class="helpline-item">
-                            📞 <strong>Kisan Call Centre (Toll-Free):</strong> 1800-180-1551 (6:00 AM – 10:00 PM, 22 Languages)
+                            📞 <strong data-i18n="pages.kisan_call_centre_toll_free">Kisan Call Centre (Toll-Free):</strong> 1800-180-1551 (6:00 AM – 10:00 PM, 22 Languages)
                         </div>
                         <div class="helpline-item">
-                            🛡️ <strong>PMFBY Crop Loss Helpline:</strong> 14447 (Report within 72 hrs)
+                            🛡️ <strong data-i18n="pages.pmfby_crop_loss_helpline">PMFBY Crop Loss Helpline:</strong> 14447 (Report within 72 hrs)
                         </div>
                         <div class="helpline-item">
-                            💳 <strong>PM-KISAN Helpline:</strong> 155261 / 011-24300606
+                            💳 <strong data-i18n="pages.pm_kisan_helpline">PM-KISAN Helpline:</strong> 155261 / 011-24300606
                         </div>
                     </div>
 
                     <div style="font-size: 0.82rem; color: #6b7280; line-height: 1.5; border-top: 1px dashed #e5e7eb; padding-top: 10px;">
-                        ⚠️ <strong>Directory Limitations & Safety Notice:</strong> Information is curated from official Government of India sources as of October 2026 and is not dynamically scraped or updated live at runtime. Scheme criteria, seasonal cut-off dates, and state-wise allocations vary. CropCure AI does not collect application fees or sensitive personal/financial credentials. Always verify current notices and submit official applications directly on authorized government websites or at local CSC centers.
-                    </div>
+                        ⚠️ <strong data-i18n="pages.directory_limitations_safety_notice">Directory Limitations & Safety Notice:</strong> <span data-i18n="pages.information_is_curated_from_official">Information is curated from official Government of India sources as of October 2026 and is not dynamically scraped or updated live at runtime. Scheme criteria, seasonal cut-off dates, and state-wise allocations vary. CropCure AI does not collect application fees or sensitive personal/financial credentials. Always verify current notices and submit official applications directly on authorized government websites or at local CSC centers.</span> </div>
 
-                </div>
+                </details>
 
 
                 <!-- Search and Filter Controls -->
@@ -126,25 +134,23 @@
                             data-i18n-placeholder="schemes.search_placeholder"
                             aria-label="Search government agricultural schemes"
                         />
-                        <button id="clearSearchBtn" class="clear-search-btn" type="button" style="display: none;">
+                        <button id="clearSearchBtn" class="clear-search-btn" type="button" style="display: none;" data-i18n="pages.clear">
                             Clear
                         </button>
                     </div>
 
                     <div class="category-chips-container" id="categoryChipsContainer">
-                        <button class="category-chip active" data-category="all" type="button">All Schemes</button>
-                        <button class="category-chip" data-category="financial_assistance" type="button">Financial Assistance & Credit</button>
-                        <button class="category-chip" data-category="crop_insurance" type="button">Crop Insurance & Risk Relief</button>
-                        <button class="category-chip" data-category="irrigation" type="button">Irrigation & Water Management</button>
-                        <button class="category-chip" data-category="farming_support" type="button">Farming Support & Mechanization</button>
-                        <button class="category-chip" data-category="organic_soil" type="button">Organic Farming & Soil Health</button>
+                        <button class="category-chip active" data-category="all" type="button" data-i18n="pages.all_schemes">All Schemes</button>
+                        <button class="category-chip" data-category="financial_assistance" type="button" data-i18n="pages.financial_assistance_credit">Financial Assistance & Credit</button>
+                        <button class="category-chip" data-category="crop_insurance" type="button" data-i18n="pages.crop_insurance_risk_relief">Crop Insurance & Risk Relief</button>
+                        <button class="category-chip" data-category="irrigation" type="button" data-i18n="pages.irrigation_water_management">Irrigation & Water Management</button>
+                        <button class="category-chip" data-category="farming_support" type="button" data-i18n="pages.farming_support_mechanization">Farming Support & Mechanization</button>
+                        <button class="category-chip" data-category="organic_soil" type="button" data-i18n="pages.organic_farming_soil_health">Organic Farming & Soil Health</button>
                     </div>
 
                     <div class="schemes-status-bar">
-                        <div id="schemesCountText">
-                            Showing <span class="schemes-count-badge" id="schemesCountVal">10</span> verified government schemes
-                        </div>
-                        <div style="font-size: 0.82rem; color: #6b7280;">
+                        <div id="schemesCountText"> <span data-i18n="pages.showing">Showing</span> <span class="schemes-count-badge" id="schemesCountVal">10</span> <span data-i18n="pages.verified_government_schemes">verified government schemes</span> </div>
+                        <div style="font-size: 0.82rem; color: #6b7280;" data-i18n="pages.click_on_visit_official_portal">
                             💡 Click on "Visit Official Portal" for direct government applications
                         </div>
                     </div>
@@ -155,7 +161,7 @@
                 <!-- Schemes Cards Container -->
                 <div class="schemes-grid" id="schemesGridContainer">
                     <!-- Populated dynamically via script.js from /schemes endpoint -->
-                    <div style="text-align: center; padding: 40px; color: #6b7280; grid-column: 1 / -1;">
+                    <div style="text-align: center; padding: 40px; color: #6b7280; grid-column: 1 / -1;" data-i18n="pages.loading_verified_government_schemes_directory">
                         ⏳ Loading verified government schemes directory...
                     </div>
                 </div>
@@ -208,7 +214,9 @@
 
     <!-- JavaScript -->
     <script src="translations.js"></script>
+    <script src="voice.js"></script>
     <script src="script.js"></script>
+    <script src="account.bundle.js"></script>
 
 </body>
 

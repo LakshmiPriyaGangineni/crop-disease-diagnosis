@@ -107,6 +107,7 @@ def run_error_handling_tests():
 
     # Missing API key
     saved_key = os.environ.pop("GROQ_API_KEY", None)
+    saved_llm_key = os.environ.pop("LLM_API_KEY", None)
     saved_loader = llm_service._load_dotenv
     llm_service._load_dotenv = lambda: None  # ignore any local .env for this check
     try:
@@ -116,6 +117,8 @@ def run_error_handling_tests():
                and len(r["sources"]) > 0)
     finally:
         llm_service._load_dotenv = saved_loader
+        if saved_llm_key is not None:
+            os.environ["LLM_API_KEY"] = saved_llm_key
         if saved_key is not None:
             os.environ["GROQ_API_KEY"] = saved_key
 

@@ -3,9 +3,12 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
     <title>CropCure AI | Nearby Agricultural Input Shops</title>
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="features.css">
+    <link rel="stylesheet" href="mobile.css">
+    <link rel="icon" href="leaf.svg" type="image/svg+xml">
 </head>
 
 <body>
@@ -31,13 +34,19 @@
             <a href="index.html#about" data-i18n="nav.about">About</a>
         </nav>
 
-        <div class="lang-selector-wrapper">
-            <span class="globe-icon" aria-hidden="true">🌐</span>
-            <select id="languageSelector" class="language-dropdown" aria-label="Select Language">
-                <option value="en">English</option>
-                <option value="te">తెలుగు (Telugu)</option>
-                <option value="hi">हिन्दी (Hindi)</option>
-            </select>
+        <div class="nav-actions">
+            <div class="lang-selector-wrapper">
+                <span class="globe-icon" aria-hidden="true">🌐</span>
+                <select id="languageSelector" class="language-dropdown" aria-label="Language" data-i18n-label="voice.language">
+                    <option value="en">English</option>
+                </select>
+            </div>
+            <button id="accountButton" class="action" type="button" aria-haspopup="dialog">
+                <svg class="account-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <circle cx="12" cy="8" r="4"/><path d="M4 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2"/>
+                </svg>
+                <span data-i18n="account.login">Sign in</span>
+            </button>
         </div>
 
     </header>
@@ -62,18 +71,26 @@
 
             <div class="shops-container">
 
-                <!-- Transparency & Safety Advisory Banner -->
-                <div class="shops-banner">
-
-                    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
-                        <div class="shops-banner-title">
-                            <span>🗺️</span>
-                            <span>External Maps Service & Agricultural Safety Notice</span>
-                        </div>
-                        <span class="shops-banner-badge">Verified Mapping Links</span>
+                <div class="supplier-callout">
+                    <div>
+                        <h3 data-i18n="supplier.title">Register your fertilizer shop</h3>
+                        <p data-i18n="supplier.intro"></p>
                     </div>
+                    <button id="supplierButton" class="action" data-i18n="supplier.join">Become a supplier</button>
+                </div>
 
-                    <p class="shops-banner-text">
+                <!-- Transparency & Safety Advisory Banner -->
+                <details class="shops-banner advisory" open>
+
+                    <summary>
+                        <span class="shops-banner-title">
+                            <span>🗺️</span>
+                            <span data-i18n="shops.banner_title">External Maps Service & Agricultural Safety Notice</span>
+                        </span>
+                        <span class="shops-banner-badge" data-i18n="pages.verified_mapping_links">Verified Mapping Links</span>
+                    </summary>
+
+                    <p class="shops-banner-text" data-i18n="shops.banner_text">
                         CropCure AI generates verified search queries that open directly in established external mapping services
                         (<strong>Google Maps</strong> and <strong>OpenStreetMap</strong>). Real-time shop locations, phone numbers,
                         customer reviews, and driving directions are hosted directly on the external map service.
@@ -81,17 +98,14 @@
 
                     <div class="shops-safety-notes">
                         <div class="safety-note-item">
-                            🛡️ <strong>Safety Advisory:</strong> Never purchase or apply chemical pesticides based solely on automated visual disease predictions. Always verify diagnosis with a local Krishi Vigyan Kendra (KVK) scientist or State Agriculture Extension Officer.
-                        </div>
+                            🛡️ <strong data-i18n="pages.safety_advisory">Safety Advisory:</strong> <span data-i18n="pages.never_purchase_or_apply_chemical">Never purchase or apply chemical pesticides based solely on automated visual disease predictions. Always verify diagnosis with a local Krishi Vigyan Kendra (KVK) scientist or State Agriculture Extension Officer.</span> </div>
                         <div class="safety-note-item">
-                            🔒 <strong>Privacy First:</strong> Device location permission is strictly optional. You can find shops simply by typing your city, town, or 6-digit postal PIN code. CropCure AI does not store your location data.
-                        </div>
+                            🔒 <strong data-i18n="pages.privacy_first">Privacy First:</strong> <span data-i18n="pages.device_location_permission_is_strictly">Device location permission is strictly optional. You can find shops simply by typing your city, town, or 6-digit postal PIN code. CropCure AI does not store your location data.</span> </div>
                         <div class="safety-note-item">
-                            📦 <strong>Genuine Stock:</strong> CropCure AI does not fabricate private shop inventories or prices. Confirm product availability, manufacturing date, and batch validity directly with the dealer.
-                        </div>
+                            📦 <strong data-i18n="pages.genuine_stock">Genuine Stock:</strong> <span data-i18n="pages.cropcure_ai_does_not_fabricate">CropCure AI does not fabricate private shop inventories or prices. Confirm product availability, manufacturing date, and batch validity directly with the dealer.</span> </div>
                     </div>
 
-                </div>
+                </details>
 
 
                 <!-- Location & Category Search Controls Card -->
@@ -144,23 +158,23 @@
                     </div>
 
                     <div style="display: flex; flex-direction: column; gap: 8px;">
-                        <span style="font-weight: 700; color: #1f2937; font-size: 0.95rem;">
+                        <span style="font-weight: 700; color: #1f2937; font-size: 0.95rem;" data-i18n="shops.category_label">
                             2. Select Supply Category:
                         </span>
                         <div class="shops-category-chips" id="shopCategoryChips">
-                            <button class="shop-chip active" data-category="all" type="button">
+                            <button class="shop-chip active" data-category="all" data-i18n="category.all" type="button">
                                 🏪 All / General Input Stores
                             </button>
-                            <button class="shop-chip" data-category="seeds" type="button">
+                            <button class="shop-chip" data-category="seeds" data-i18n="category.seeds" type="button">
                                 🌱 Seeds & Planting Material
                             </button>
-                            <button class="shop-chip" data-category="fertilizers" type="button">
+                            <button class="shop-chip" data-category="fertilizers" data-i18n="category.fertilizers" type="button">
                                 🧪 Fertilizers & Nutrients
                             </button>
-                            <button class="shop-chip" data-category="pesticides" type="button">
+                            <button class="shop-chip" data-category="pesticides" data-i18n="category.pesticides" type="button">
                                 🛡️ Pesticides & Crop Protection
                             </button>
-                            <button class="shop-chip" data-category="equipment" type="button">
+                            <button class="shop-chip" data-category="equipment" data-i18n="category.equipment" type="button">
                                 🚜 Equipment & Farm Tools
                             </button>
                         </div>
@@ -169,11 +183,16 @@
                 </div>
 
 
+                <section id="directory" hidden aria-live="polite">
+                    <h3 data-i18n="supplier.directory"></h3>
+                    <p data-i18n="supplier.advisory"></p>
+                    <div id="shopListings"></div>
+                </section>
                 <!-- Initial Prompt / Guide State -->
                 <div class="shops-empty-prompt" id="shopsPromptState">
                     <div class="prompt-icon">🌾</div>
-                    <h3>Find Verified Agricultural Input Dealers</h3>
-                    <p>
+                    <h3 data-i18n="shops.prompt_title">Find Verified Agricultural Input Dealers</h3>
+                    <p data-i18n="shops.prompt_desc">
                         Type your city, town, village name, or postal PIN code above and click
                         <strong>"Find Nearby Shops"</strong> to launch verified map directions for certified seeds, fertilizers,
                         approved crop protection products, and farm equipment.
@@ -188,11 +207,11 @@
                         <div class="current-search-meta">
                             <h3>
                                 <span>📍</span>
-                                <span>Agricultural Supply Options for: <span id="displayLocationText" class="location-highlight">—</span></span>
+                                <span> <span data-i18n="pages.agricultural_supply_options_for">Agricultural Supply Options for:</span> <span id="displayLocationText" class="location-highlight">—</span></span>
                             </h3>
                             <div style="display: flex; align-items: center; gap: 8px; margin-top: 4px;">
                                 <span class="search-category-badge" id="displayCategoryBadge">General Agricultural Input Shops</span>
-                                <span style="font-size: 0.82rem; color: #6b7280;">• Powered by Google Maps & OpenStreetMap</span>
+                                <span style="font-size: 0.82rem; color: #6b7280;" data-i18n="pages.powered_by_google_maps_openstreetmap">• Powered by Google Maps & OpenStreetMap</span>
                             </div>
                         </div>
 
@@ -203,7 +222,7 @@
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 class="btn-map-primary"
-                            >
+                             data-i18n="pages.open_in_google_maps">
                                 🗺️ Open in Google Maps ↗
                             </a>
                             <a
@@ -212,7 +231,7 @@
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 class="btn-map-secondary"
-                            >
+                             data-i18n="pages.open_in_openstreetmap">
                                 🧭 Open in OpenStreetMap ↗
                             </a>
                             <a
@@ -221,7 +240,7 @@
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 class="btn-map-secondary"
-                            >
+                             data-i18n="pages.get_directions">
                                 🚗 Get Directions ↗
                             </a>
                         </div>
@@ -229,7 +248,7 @@
 
                     <!-- Supply Category Guidance Cards -->
                     <div>
-                        <h4 style="font-size: 1.05rem; font-weight: 700; color: #166534; margin-bottom: 14px;">
+                        <h4 style="font-size: 1.05rem; font-weight: 700; color: #166534; margin-bottom: 14px;" data-i18n="pages.supply_categories_in_your_area">
                             🌾 Supply Categories in Your Area
                         </h4>
                         <div class="supply-guide-grid" id="supplyGuideGrid">
@@ -244,29 +263,21 @@
                 <div class="farmer-tips-card">
                     <div class="farmer-tips-title">
                         <span>💡</span>
-                        <span>Farmer Advisory: What to Check Before Purchasing Farm Inputs</span>
+                        <span data-i18n="pages.farmer_advisory_what_to_check">Farmer Advisory: What to Check Before Purchasing Farm Inputs</span>
                     </div>
 
                     <div class="tips-grid">
                         <div class="tip-item">
-                            <strong>1. Insist on a Printed Cash Memo</strong>
-                            Always demand an official GST bill or cash memo mentioning the product trade name, manufacturer, batch number, and expiry date. This is mandatory for claiming warranty or government crop relief.
-                        </div>
+                            <strong data-i18n="pages.1_insist_on_a_printed">1. Insist on a Printed Cash Memo</strong> <span data-i18n="pages.always_demand_an_official_gst">Always demand an official GST bill or cash memo mentioning the product trade name, manufacturer, batch number, and expiry date. This is mandatory for claiming warranty or government crop relief.</span> </div>
 
                         <div class="tip-item">
-                            <strong>2. Check Certified Seed Tags</strong>
-                            Verify the official National / State Seeds Corporation tag. Certified seeds carry a blue certification tag; foundation seeds carry a white tag. Never purchase loose or unlabelled seeds.
-                        </div>
+                            <strong data-i18n="pages.2_check_certified_seed_tags">2. Check Certified Seed Tags</strong> <span data-i18n="pages.verify_the_official_national_state">Verify the official National / State Seeds Corporation tag. Certified seeds carry a blue certification tag; foundation seeds carry a white tag. Never purchase loose or unlabelled seeds.</span> </div>
 
                         <div class="tip-item">
-                            <strong>3. CIB&RC Registration for Chemicals</strong>
-                            Check for the Central Insecticides Board (CIB&RC) registration number and toxicity diamond (green, blue, yellow, or red triangle) on pesticide containers. Do not buy damaged or unsealed bottles.
-                        </div>
+                            <strong data-i18n="pages.3_cib_rc_registration_for">3. CIB&RC Registration for Chemicals</strong> <span data-i18n="pages.check_for_the_central_insecticides">Check for the Central Insecticides Board (CIB&RC) registration number and toxicity diamond (green, blue, yellow, or red triangle) on pesticide containers. Do not buy damaged or unsealed bottles.</span> </div>
 
                         <div class="tip-item">
-                            <strong>4. Carry Your Soil Health Card</strong>
-                            Consult your Soil Health Card recommendations before purchasing chemical fertilizers (Urea, DAP, MOP) to avoid excessive input expenditure and preserve long-term soil fertility.
-                        </div>
+                            <strong data-i18n="pages.4_carry_your_soil_health">4. Carry Your Soil Health Card</strong> <span data-i18n="pages.consult_your_soil_health_card">Consult your Soil Health Card recommendations before purchasing chemical fertilizers (Urea, DAP, MOP) to avoid excessive input expenditure and preserve long-term soil fertility.</span> </div>
                     </div>
                 </div>
 
@@ -318,7 +329,9 @@
 
     <!-- JavaScript -->
     <script src="translations.js"></script>
+    <script src="voice.js"></script>
     <script src="script.js"></script>
+    <script src="account.bundle.js"></script>
 
 </body>
 

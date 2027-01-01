@@ -1,0 +1,13 @@
+{
+  "name": "cropcure-ai",
+  "private": true,
+  "scripts": {
+    "build": "esbuild client/account.js --bundle --minify --outfile=frontend/account.bundle.js"
+  },
+  "dependencies": {
+    "@neon/auth": "0.10.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

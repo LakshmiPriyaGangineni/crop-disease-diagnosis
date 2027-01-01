@@ -2,8 +2,8 @@
 // CropCure AI - Frontend JavaScript
 // =========================================
 
-// API Base URL (same-origin when served by python app.py; fallback for file://)
-const API_BASE_URL = window.location.protocol === "file:" ? "http://127.0.0.1:5000" : "";
+// Flask serves the frontend and API together.
+const API_BASE_URL = "";
 
 // State
 let currentPrediction = null;
@@ -359,7 +359,7 @@ if (analyzeButton) {
         }
 
         analyzeButton.disabled = true;
-        analyzeButton.textContent = "Analyzing Image...";
+        analyzeButton.textContent = t("diagnosis.analyzing_button");
 
     try {
         const formData = new FormData();
@@ -400,7 +400,7 @@ if (analyzeButton) {
         );
     } finally {
         analyzeButton.disabled = false;
-        analyzeButton.textContent = "Analyze Disease";
+        analyzeButton.textContent = t("diagnosis.analyze_button");
     }
 });
 }
@@ -448,13 +448,9 @@ function displayPredictionResult(result) {
             diseaseCardTitle.textContent = (typeof t === "function" ? t("diagnosis.uncertain_title") : null) || "Visual Diagnosis (Uncertain)";
         }
         const uncertainStatusText = (typeof t === "function" ? t("diagnosis.uncertain_title") : null) || "⚠️ Uncertain visual diagnosis";
-        const topCandidatePrefix = (typeof getCurrentLanguage === "function" && getCurrentLanguage() === "te")
-            ? "ప్రధాన అభ్యర్థి:"
-            : ((typeof getCurrentLanguage === "function" && getCurrentLanguage() === "hi") ? "शीर्ष संभावित विकल्प:" : "Top candidate:");
-
         diseaseName.innerHTML = `
             <span class="uncertain-title">${escapeHtml(uncertainStatusText)}</span>
-            <span class="uncertain-sub">${escapeHtml(topCandidatePrefix)} ${escapeHtml(localizedDisease)}</span>
+            <span class="uncertain-sub">${escapeHtml(localizedDisease)}</span>
         `;
 
         if (diagnosisBadge) {
@@ -494,17 +490,10 @@ function displayPredictionResult(result) {
         top3Container.classList.add("hidden");
     }
 
-    // Set loading placeholders for Health Analysis area
-    symptomsElement.innerHTML = `<em>Retrieving symptoms from RAG knowledge base...</em>`;
-    treatmentElement.innerHTML = `<em>Retrieving treatment recommendations...</em>`;
-    preventionElement.innerHTML = `<em>Retrieving prevention measures...</em>`;
-
-    groundedContent.innerHTML = `
-        <div class="loading-spinner-container">
-            <div class="spinner"></div>
-            <p>Querying agricultural knowledge base and generating grounded advice via Groq LLM...</p>
-        </div>
-    `;
+    for (const element of [symptomsElement, treatmentElement, preventionElement]) {
+        element.textContent = t("common.loading");
+    }
+    groundedContent.textContent = t("voice.waiting");
 
     // Reveal result section and scroll into view
     resultSection.classList.remove("hidden");
@@ -556,7 +545,10 @@ function renderTop3List(top3, isLowConfidence) {
 // Fetch Grounded RAG + LLM Health Analysis
 // =========================================
 
+let analysisRequest = 0;
 async function fetchHealthAnalysis(question, prediction) {
+    const request = ++analysisRequest;
+    const isLowConfidence = Number(prediction.confidence || 0) < 0.50;
     try {
         const currentLang = typeof getCurrentLanguage === "function" ? getCurrentLanguage() : "en";
         const payload = {
@@ -576,38 +568,30 @@ async function fetchHealthAnalysis(question, prediction) {
         });
 
         const chatResult = await response.json();
-        console.log("/chat backend response:", chatResult);
+        if (request !== analysisRequest || currentLang !== getCurrentLanguage()) return;
 
-        if (!response.ok) {
+        if (!response.ok || !chatResult.success) {
             throw new Error(chatResult.message || "Chat request failed.");
         }
 
         const answerText = chatResult.answer || chatResult.response || "No response received.";
-        const isLowConfidence = Number(prediction.confidence || 0) < 0.50;
 
         // Render full grounded response in the Health Advisory area
-        groundedContent.innerHTML = renderMarkdown(answerText);
+        const reply = document.createElement("div");
+        reply.innerHTML = renderMarkdown(answerText);
+        groundedContent.replaceChildren(reply);
+        voice.attach(reply, currentLang);
 
         // Intelligently populate Symptoms, Treatment, Prevention cards
         populateInformationCards(answerText, isLowConfidence, prediction, chatResult);
 
         // Also add consultation message to chatbot history
-        const diseaseLabel = (typeof translateDisease === "function")
-            ? translateDisease(prediction.predicted_class)
-            : formatDiseaseName(prediction.predicted_class);
-        addChatMessage(
-            `Diagnosis consultation for **${diseaseLabel}**:\n\n${answerText}`,
-            "ai"
-        );
+        addChatMessage(answerText, "ai", currentLang);
 
     } catch (error) {
+        if (request !== analysisRequest) return;
         console.error("Health analysis error:", error);
-        groundedContent.innerHTML = `
-            <p style="color: #b91c1c;">
-                <strong>Notice:</strong> Unable to complete agricultural guidance retrieval: ${escapeHtml(error.message)}.
-                Please ensure the Flask backend and Groq LLM are active.
-            </p>
-        `;
+        groundedContent.textContent = t("voice.failed");
         if (prediction && prediction.knowledge) {
             populateInformationCards("", isLowConfidence, prediction, null);
         } else {
@@ -803,7 +787,12 @@ if (chatInput) {
 
 async function sendChatMessage() {
     const message = chatInput.value.trim();
-    if (!message) return;
+    if (!message || sendButton.disabled) return;
+    voice.cancel();
+    const status = document.getElementById("voiceStatus");
+    const mic = document.getElementById("mic");
+    sendButton.disabled = mic.disabled = true;
+    status.textContent = t("voice.waiting");
 
     addChatMessage(message, "user");
     chatInput.value = "";
@@ -831,22 +820,13 @@ async function sendChatMessage() {
         });
 
         const result = await response.json();
-        console.log("Chat backend response:", result);
-
-        if (!response.ok) {
-            throw new Error(result.message || "Chat request failed.");
-        }
-
-        // Backend returns "answer" field
-        const answer = result.answer || result.response || "No response received from the AI assistant.";
-        addChatMessage(answer, "ai");
-
-    } catch (error) {
-        console.error("Chat error:", error);
-        addChatMessage(
-            "Unable to connect to the AI assistant. Please make sure the Flask backend is running.",
-            "ai"
-        );
+        if (!response.ok || !result.success || !result.answer) throw new Error();
+        addChatMessage(result.answer, "ai", currentLang);
+    } catch {
+        addChatMessage(t("voice.failed"), "ai");
+    } finally {
+        sendButton.disabled = mic.disabled = false;
+        status.textContent = "";
     }
 }
 
@@ -855,7 +835,7 @@ async function sendChatMessage() {
 // Add Chat Message to UI
 // =========================================
 
-function addChatMessage(message, sender) {
+function addChatMessage(message, sender, language) {
     const messageWrapper = document.createElement("div");
     messageWrapper.classList.add("chat-message");
     if (sender === "user") {
@@ -874,7 +854,7 @@ function addChatMessage(message, sender) {
 
     if (sender === "user") {
         avatar.textContent = "👤";
-        name.textContent = "You";
+        name.textContent = t("voice.you");
         const text = document.createElement("p");
         text.textContent = message;
         content.appendChild(name);
@@ -891,6 +871,11 @@ function addChatMessage(message, sender) {
     messageWrapper.appendChild(avatar);
     messageWrapper.appendChild(content);
     chatMessages.appendChild(messageWrapper);
+    if (language && sender === "ai") {
+        content.lang = language;
+        content.dir = "auto";
+        voice.attach(content.lastElementChild, language, true);
+    }
 
     chatMessages.scrollTop = chatMessages.scrollHeight;
 }
@@ -1274,10 +1259,10 @@ function renderGovernmentSchemes() {
         schemesGridContainer.innerHTML = `
             <div class="schemes-empty-state" style="grid-column: 1 / -1;">
                 <div class="empty-icon">🌾</div>
-                <h3>No Schemes Found</h3>
-                <p>No agricultural schemes matched your current search keyword or category filter.</p>
+                <h3>${escapeHtml(t("schemes.empty_title"))}</h3>
+                <p>${escapeHtml(t("schemes.empty_desc"))}</p>
                 <button class="clear-search-btn" id="resetFiltersBtn" style="margin-top: 8px;">
-                    Reset All Filters
+                    ${escapeHtml(t("schemes.reset_filters"))}
                 </button>
             </div>
         `;
@@ -1365,7 +1350,7 @@ function renderGovernmentSchemes() {
                         rel="noopener noreferrer"
                         class="btn-portal-link"
                     >
-                        Visit Official Portal ↗
+                        ${escapeHtml(t("common.official_portal"))}
                     </a>
                 </div>
             </article>
@@ -1434,6 +1419,7 @@ async function executeNearbyShopSearch() {
     if (!shopLocationInput) return;
 
     const loc = shopLocationInput.value.trim();
+    findSuppliers(loc);
     if (!loc) {
         if (geoStatusMessage) {
             geoStatusMessage.textContent = "⚠️ Please enter a city, town, village name, or postal PIN code.";
@@ -1459,7 +1445,7 @@ async function executeNearbyShopSearch() {
 
         // Display results
         if (displayLocationText) displayLocationText.textContent = data.location;
-        if (displayCategoryBadge) displayCategoryBadge.textContent = data.selected_category.name;
+        if (displayCategoryBadge) displayCategoryBadge.textContent = t("category." + currentShopCategory);
 
         if (btnPrimaryGoogleMaps) btnPrimaryGoogleMaps.href = data.primary_links.google_maps;
         if (btnSecondaryOsm) btnSecondaryOsm.href = data.primary_links.openstreetmap;
@@ -1473,7 +1459,7 @@ async function executeNearbyShopSearch() {
                         <div class="supply-card-header">
                             <span class="supply-card-icon">${cat.icon}</span>
                             <div>
-                                <h4 class="supply-card-title">${escapeHtml(cat.name)}</h4>
+                                <h4 class="supply-card-title">${escapeHtml(t("category." + cat.category_id))}</h4>
                                 ${cat.hindi_name ? `<p class="supply-card-hindi">${escapeHtml(cat.hindi_name)}</p>` : ""}
                             </div>
                         </div>
@@ -1482,7 +1468,7 @@ async function executeNearbyShopSearch() {
                     <div class="supply-card-action">
                         <span style="font-size: 0.78rem; color: #6b7280;">External Maps Query</span>
                         <a href="${escapeHtml(cat.google_maps_url)}" target="_blank" rel="noopener noreferrer" class="btn-supply-map">
-                            Open in Maps ↗
+                            ${escapeHtml(t("common.open_in_maps"))}
                         </a>
                     </div>
                 </div>
@@ -1502,9 +1488,44 @@ async function executeNearbyShopSearch() {
     }
 }
 
+let searchSequence = 0;
+async function findSuppliers(location) {
+    const directory = document.getElementById("directory");
+    const listings = document.getElementById("shopListings");
+    const sequence = ++searchSequence;
+    directory.hidden = location.length < 2 || !["all", "fertilizers"].includes(currentShopCategory)
+        || /^-?[\d.]+,\s*-?[\d.]+$/.test(location);
+    if (directory.hidden) return;
+    listings.textContent = t("common.loading");
+    try {
+        const response = await fetch("/api/suppliers?location=" + encodeURIComponent(location));
+        if (!response.ok) throw new Error();
+        const {shops} = await response.json();
+        if (sequence !== searchSequence) return;
+        listings.replaceChildren();
+        for (const shop of shops) {
+            const card = document.createElement("article");
+            const title = document.createElement("h4");
+            title.textContent = shop.store;
+            const address = document.createElement("p");
+            address.textContent = [shop.address, shop.city, shop.state, shop.pin].join(", ");
+            const phone = document.createElement("a");
+            phone.dir = "ltr";
+            phone.href = "tel:+91" + shop.phone;
+            phone.textContent = "+91 " + shop.phone;
+            card.append(title, address, phone);
+            listings.append(card);
+        }
+        if (!shops.length) listings.textContent = t("supplier.empty");
+    } catch {
+        if (sequence === searchSequence) listings.textContent = t("account.unavailable");
+    }
+}
+
 function initShopsPage() {
     if (!shopLocationInput) return;
 
+    window.addEventListener("supplierSaved", () => findSuppliers(shopLocationInput.value.trim()));
     if (findShopsBtn) {
         findShopsBtn.addEventListener("click", executeNearbyShopSearch);
     }
@@ -1517,6 +1538,7 @@ function initShopsPage() {
     });
 
     shopLocationInput.addEventListener("input", () => {
+        findSuppliers("");
         const hasText = shopLocationInput.value.trim().length > 0;
         if (clearLocationBtn) {
             clearLocationBtn.style.display = hasText ? "inline-block" : "none";
@@ -1526,6 +1548,7 @@ function initShopsPage() {
     if (clearLocationBtn) {
         clearLocationBtn.addEventListener("click", () => {
             shopLocationInput.value = "";
+            findSuppliers("");
             clearLocationBtn.style.display = "none";
             if (geoStatusMessage) geoStatusMessage.textContent = "";
             if (shopsResultsArea) shopsResultsArea.classList.add("hidden");
@@ -1599,50 +1622,18 @@ function initShopsPage() {
 // Multilingual Support & Language Switcher
 // =========================================
 
-function initLanguageSelector() {
-    if (typeof document === "undefined") return;
-    const langSelect = document.getElementById("languageSelector");
-    const currentLang = typeof getCurrentLanguage === "function" ? getCurrentLanguage() : "en";
-
-    if (langSelect) {
-        langSelect.value = currentLang;
-        langSelect.addEventListener("change", (e) => {
-            const chosen = e.target.value;
-            if (typeof setLanguage === "function") {
-                setLanguage(chosen);
-            }
-        });
+globalThis.window?.addEventListener("cropcureLanguageChanged", () => {
+    if (currentPrediction) {
+        displayPredictionResult(currentPrediction);
+        fetchHealthAnalysis("Describe the symptoms, treatment and prevention.", currentPrediction);
     }
-
-    // Listen for custom event dispatched by setLanguage()
-    if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
-        window.addEventListener("cropcureLanguageChanged", (e) => {
-            const newLang = (e.detail && e.detail.lang) || "en";
-            if (langSelect) {
-                langSelect.value = newLang;
-            }
-
-            // 1. Re-render active diagnosis if present
-            if (currentPrediction) {
-                displayPredictionResult(currentPrediction);
-            }
-
-            // 2. Re-render government schemes if loaded
-            if (typeof schemesGridContainer !== "undefined" && schemesGridContainer && typeof allGovernmentSchemes !== "undefined" && allGovernmentSchemes && allGovernmentSchemes.length > 0) {
-                renderGovernmentSchemes();
-            }
-        });
+    if (schemesGridContainer && allGovernmentSchemes.length) renderGovernmentSchemes();
+    if (shopLocationInput && !document.getElementById("directory").hidden) {
+        findSuppliers(shopLocationInput.value.trim());
     }
-
-    // Initial translation application
-    if (typeof applyTranslations === "function") {
-        applyTranslations(currentLang);
-    }
-}
-
-// =========================================
-// Agriculture Expert Support & Consultation Summary (Step 7)
-// =========================================
+    if (displayCategoryBadge) displayCategoryBadge.textContent = t("category." + currentShopCategory);
+    if (evaluationMetricsData) renderOverviewMetrics(evaluationMetricsData);
+});
 
 function initExpertsPage() {
     if (typeof document === "undefined") return;
@@ -1836,6 +1827,19 @@ function initExpertsPage() {
         const sevVal = (summarySeverity && typeof summarySeverity.value === "string" && summarySeverity.value.trim()) ? summarySeverity.value.trim() : "Moderate";
         const symVal = (summarySymptoms && typeof summarySymptoms.value === "string" && summarySymptoms.value.trim()) ? summarySymptoms.value.trim() : "Visual leaf symptoms observed in field; awaiting expert confirmation.";
 
+        if (typeof getCurrentLanguage === "function" && getCurrentLanguage() !== "en") {
+            return [
+                t("experts.summary_title"),
+                t("pages.consultation_date") + " " + dateVal,
+                t("experts.crop_label") + " " + (summaryCrop.value || "—"),
+                t("experts.disease_label") + " " + (summaryDisease.value || "—"),
+                t("experts.confidence_label") + " " + (summaryConfidence.value || "—"),
+                t("experts.severity_label") + " " + summarySeverity.selectedOptions[0].textContent,
+                t("experts.symptoms_label") + " " + (summarySymptoms.value || "—"),
+                t("experts.banner_text"),
+                t("experts.kcc_title") + " 1800-180-1551"
+            ].join("\n");
+        }
         return [
             "===========================================================",
             "CROPCURE AI - FARMER FIELD CONSULTATION SUMMARY",
@@ -1866,6 +1870,7 @@ function initExpertsPage() {
             summaryOutput.textContent = text;
         }
     };
+    globalThis.window?.addEventListener("cropcureLanguageChanged", updateSummaryPreview);
 
     updateSummaryPreview();
 
@@ -1902,17 +1907,61 @@ function initExpertsPage() {
     }
 }
 
+function initCompactLayout() {
+    const nav = document.querySelector(".navbar nav");
+    const compact = window.matchMedia("(max-width: 960px)");
+    const toggle = document.createElement("button");
+    toggle.className = "nav-toggle";
+    toggle.type = "button";
+    toggle.dataset.i18nLabel = "nav.menu";
+    toggle.setAttribute("aria-label", "Menu");
+    nav.id = "primaryNavigation";
+    toggle.setAttribute("aria-controls", nav.id);
+    toggle.setAttribute("aria-expanded", "false");
+    nav.before(toggle);
+
+    const isOpen = () => toggle.getAttribute("aria-expanded") === "true";
+    const close = () => toggle.setAttribute("aria-expanded", "false");
+    toggle.addEventListener("click", () => toggle.setAttribute("aria-expanded", String(!isOpen())));
+    nav.addEventListener("click", event => {
+        if (event.target.closest("a")) close();
+    });
+    function closeOutside(event) {
+        if (isOpen() && !nav.contains(event.target) && !toggle.contains(event.target)) close();
+    }
+    document.addEventListener("click", closeOutside);
+    document.addEventListener("focusin", closeOutside);
+    document.addEventListener("keydown", event => {
+        if (isOpen() && event.key === "Escape") {
+            close();
+            toggle.focus();
+        }
+    });
+    compact.addEventListener("change", close);
+    imagePreview?.addEventListener("load", () => {
+        if (compact.matches) previewContainer.scrollIntoView({block: "nearest"});
+    });
+
+    // Keep a reader's choice when rotating the phone.
+    if (compact.matches) {
+        document.querySelectorAll("details.advisory").forEach(notice => notice.open = false);
+    }
+}
+
 // Automatically load page components when DOM is ready
-function initPage() {
-    initLanguageSelector();
+async function initPage() {
+    initCompactLayout();
+    await window.languagesReady;
+    applyTranslations(getCurrentLanguage(), document.querySelector(".navbar"));
+
     fetchEvaluationMetrics();
     fetchGovernmentSchemes();
     initShopsPage();
     initExpertsPage();
 }
 
-if (document.readyState === "loading") {
+if (globalThis.window?.languagesReady && document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", initPage);
-} else {
+} else if (globalThis.window?.languagesReady) {
     initPage();
 }
