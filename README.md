@@ -106,7 +106,15 @@ The repository includes the built Neon Auth client in `frontend/account.bundle.j
 
 Open the Flask site at [localhost:5000](http://localhost:5000/). Opening an HTML file directly or using a static server such as Live Server skips the Flask API. Select **Sign in** and choose **Create account** for a new email address or **Continue with Google**. If you previously ran an older copy, restart Flask and refresh with Ctrl+F5.
 
-On a direct loopback connection without any database or auth settings, sign-in uses CropCure's public development Neon Auth endpoint. These are real accounts. For an independent project, set your own `NEON_AUTH_BASE_URL` before signing up. If you configure a database or custom JWKS URL, configure its matching Auth URL too. Supplier storage still needs `DATABASE_URL`. The local default is disabled for hosted sites.
+When there is no `.env` next to `app.py`, **Start-CropCure.cmd** uses CropCure's public development Neon Auth service. These are real accounts. The launcher ignores any unrelated database and auth settings inherited from Windows for this process only. It does not edit your files or system settings. Supplier storage still needs the matching `DATABASE_URL`.
+
+For an independent project, create `.env` next to `app.py` and set its own `NEON_AUTH_BASE_URL`, `DATABASE_URL` and optional `NEON_AUTH_JWKS_URL` before signing up. Restart the server after changing settings. On localhost, the built-in sign-in address can also be used with CropCure's own direct or pooled database connection. Hosted sites require an explicit Auth URL.
+
+If the sign-in window asks for `NEON_AUTH_BASE_URL`, stop the old server, restart from the extracted folder, then check [the local sign-in configuration](http://localhost:5000/api/auth/config). It should show the public HTTPS Auth URL ending in `/auth`. For the original CropCure project, the setting is
+
+```dotenv
+NEON_AUTH_BASE_URL=https://ep-tiny-water-brh8u2o1.neonauth.c-6.ap-southeast-1.aws.neon.tech/neondb/auth
+```
 
 ### Configure Neon
 
