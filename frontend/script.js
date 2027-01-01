@@ -57,6 +57,10 @@ if (uploadButton && imageInput) {
 
 const uploadCardElement = (typeof document !== "undefined" && document.querySelector) ? document.querySelector(".upload-card") : null;
 if (uploadCardElement && uploadCardElement.addEventListener) {
+    uploadCardElement.addEventListener("click", event => {
+        if (event.target !== imageInput && !uploadButton.contains(event.target)) imageInput.click();
+    });
+
     ["dragenter", "dragover"].forEach(eventName => {
         uploadCardElement.addEventListener(eventName, (e) => {
             if (e && e.preventDefault) e.preventDefault();
@@ -860,7 +864,7 @@ function addChatMessage(message, sender, language) {
         content.appendChild(name);
         content.appendChild(text);
     } else {
-        avatar.textContent = "🌱";
+        avatar.setAttribute("aria-hidden", "true");
         name.textContent = "CropCure AI";
         const renderedDiv = document.createElement("div");
         renderedDiv.innerHTML = renderMarkdown(message);
@@ -1951,6 +1955,19 @@ function initCompactLayout() {
 // Automatically load page components when DOM is ready
 async function initPage() {
     initCompactLayout();
+    const sectionLinks = document.querySelectorAll('.navbar nav a[href^="#"]');
+    if (sectionLinks.length) {
+        const markSection = () => {
+            for (const link of sectionLinks) {
+                const active = link.hash === (location.hash || "#home");
+                link.classList.toggle("active-nav", active);
+                if (active) link.setAttribute("aria-current", "location");
+                else link.removeAttribute("aria-current");
+            }
+        };
+        markSection();
+        window.addEventListener("hashchange", markSection);
+    }
     await window.languagesReady;
     applyTranslations(getCurrentLanguage(), document.querySelector(".navbar"));
 

@@ -8,9 +8,11 @@
 
     <title>CropCure AI | Crop Disease Diagnosis</title>
 
+    <link rel="preload" href="assets/plus-jakarta-sans.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="features.css">
     <link rel="stylesheet" href="mobile.css">
+    <link rel="stylesheet" href="glass.css">
     <link rel="icon" href="leaf.svg" type="image/svg+xml">
 </head>
 
@@ -22,9 +24,10 @@
 
     <header class="navbar">
 
-        <div class="logo">
-            🌱 <span data-i18n="nav.brand">CropCure AI</span>
-        </div>
+        <a href="#home" class="logo" dir="ltr">
+            <img src="leaf.svg" width="44" height="44" alt="">
+            <span data-i18n="nav.brand">CropCure <b>AI</b></span>
+        </a>
 
         <nav>
             <a href="#home" data-i18n="nav.home">Home</a>
@@ -39,7 +42,7 @@
 
         <div class="nav-actions">
             <div class="lang-selector-wrapper">
-                <span class="globe-icon" aria-hidden="true">🌐</span>
+                <svg class="globe-icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M2.5 12h19"/></svg>
                 <select id="languageSelector" class="language-dropdown" aria-label="Language" data-i18n-label="voice.language">
                     <option value="en">English</option>
                 </select>
@@ -65,11 +68,11 @@
 
             <div class="hero-content">
 
-                <p class="badge" data-i18n="common.tagline">AI-POWERED CROP HEALTH</p>
+                <p class="badge"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3c.8 6.4 2.8 8.4 9 9-6.2.8-8.2 2.8-9 9-.7-6.2-2.7-8.2-9-9 6.3-.6 8.3-2.6 9-9Z" fill="currentColor" stroke="none"/><path d="M19 2v5m-2.5-2.5h5"/></svg><span data-i18n="common.tagline">Crop health with AI</span></p>
 
                 <h1>
-                    <span data-i18n="hero.title_prefix">Smart Crop Disease</span>
-                    <span data-i18n="hero.title_highlight">Diagnosis</span>
+                    <span data-i18n="hero.title_prefix">Crop disease</span>
+                    <span data-i18n="hero.title_highlight">diagnosis</span>
                 </h1>
 
                 <p class="hero-description" data-i18n="hero.description">
@@ -78,18 +81,21 @@
                     treatment and prevention guidance.
                 </p>
 
-                <a href="#diagnosis" class="primary-button" data-i18n="hero.start_button">
-                    Start Diagnosis
-                </a>
-                <a href="#chat" class="action hero-voice">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8"/></svg>
-                    <span data-i18n="voice.speak">Ask by voice</span>
-                </a>
-
+                <div class="hero-actions">
+                    <a href="#diagnosis" class="primary-button">
+                        <span data-i18n="hero.start_button">Start Diagnosis</span>
+                        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+                    </a>
+                    <a href="#chat" class="action hero-voice">
+                        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.3" width="6" height="12.1" rx="3"/><path d="M5 10.5a7 7 0 0 0 14 0M12 17.5V22"/></svg>
+                        <span data-i18n="voice.speak">Ask by voice</span>
+                    </a>
+                </div>
             </div>
-
+            <div class="hero-art" aria-hidden="true">
+                <img src="assets/leaf-lens.webp" alt="" width="1448" height="1086" fetchpriority="high">
+            </div>
         </section>
-
 
         <!-- =========================
              Diagnosis Section
@@ -97,55 +103,32 @@
 
         <section id="diagnosis" class="diagnosis-section">
 
-            <div class="section-heading">
-
-                <p class="section-label" data-i18n="diagnosis.section_label">DISEASE DETECTION</p>
-
-                <h2 data-i18n="diagnosis.title">Analyze Your Crop</h2>
-
-                <p data-i18n="diagnosis.description">
-                    Upload a clear image of a crop leaf to identify
-                    possible diseases.
-                </p>
-
-            </div>
-
-
             <div class="diagnosis-container">
-
-                <!-- Upload Card -->
-
-                <div class="upload-card">
-
-                    <div class="upload-icon">
-                        📷
+                <div class="section-heading">
+                    <p class="section-label"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V5a2 2 0 0 1 2-2h3m8 0h3a2 2 0 0 1 2 2v3m0 8v3a2 2 0 0 1-2 2h-3m-8 0H5a2 2 0 0 1-2-2v-3M8 16l6-6M9 15c-4.4-6.3 3.8-6.8 7.7-8.2C16.6 12 16.2 18 9 15Z"/></svg><span data-i18n="diagnosis.section_label">Disease detection</span></p>
+                    <h2 data-i18n="diagnosis.title">Analyze Your Crop</h2>
+                    <p data-i18n="diagnosis.description">Upload a clear image of a crop leaf to identify possible diseases.</p>
+                    <div class="supported-crops-pills">
+                        <div class="crop-pair">
+                            <span class="crop-pill"><span aria-hidden="true">🍅</span><span data-i18n="crops.Tomato">Tomato</span></span>
+                            <span class="crop-pill"><span aria-hidden="true">🥔</span><span data-i18n="crops.Potato">Potato</span></span>
+                        </div>
+                        <div class="crop-pair">
+                            <span class="crop-pill"><span aria-hidden="true">🌽</span><span data-i18n="crops.Corn">Corn</span></span>
+                            <span class="crop-pill"><span aria-hidden="true">🍎</span><span data-i18n="crops.Apple">Apple</span></span>
+                        </div>
                     </div>
-
-                    <h3 data-i18n="diagnosis.upload_title">Upload Leaf Image</h3>
-
-                    <p data-i18n="diagnosis.upload_desc">
-                        Select or drag and drop a crop leaf image
-                    </p>
-
-                    <input type="file" id="imageInput" accept="image/*" hidden>
-
-                    <button type="button" id="uploadButton" class="secondary-button" data-i18n="diagnosis.choose_image">
-                        Choose Image
-                    </button>
-
-                    <p class="file-info" data-i18n="pages.supported_formats_jpg_jpeg_png">
-                        Supported formats: JPG, JPEG, PNG
-                    </p>
-
-                    <div class="supported-crops-pills" aria-label="Supported crops">
-                        <span class="crop-pill" data-i18n="crops.Tomato">🍅 Tomato</span>
-                        <span class="crop-pill" data-i18n="crops.Potato">🥔 Potato</span>
-                        <span class="crop-pill" data-i18n="crops.Corn">🌽 Corn (Maize)</span>
-                        <span class="crop-pill" data-i18n="crops.Apple">🍎 Apple</span>
-                    </div>
-
                 </div>
 
+                <div class="upload-card">
+                    <div class="upload-icon"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 17.5A5 5 0 0 1 5.9 7.6a6.6 6.6 0 0 1 12.7 1.6 4.2 4.2 0 0 1-.4 8.3"/><path d="M12 21V11m-3.7 3.7L12 11l3.7 3.7"/></svg></div>
+                    <input type="file" id="imageInput" accept="image/*" hidden>
+                    <button type="button" id="uploadButton" class="secondary-button">
+                        <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m3.5 17 4.3-4.4a1.8 1.8 0 0 1 2.6 0l2.9 3 1.9-1.9a1.8 1.8 0 0 1 2.6 0l3.1 3.2"/><circle cx="15" cy="9" r="1.5"/></svg>
+                        <span data-i18n="diagnosis.choose_image">Choose Leaf Image</span>
+                    </button>
+                    <p dir="ltr" class="file-info">JPG · PNG · WEBP</p>
+                </div>
 
                 <!-- Image Preview -->
 
@@ -198,7 +181,7 @@
                     <div class="result-card">
 
                         <div class="result-icon">
-                            🩺
+                            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V5a2 2 0 0 1 2-2h3m8 0h3a2 2 0 0 1 2 2v3m0 8v3a2 2 0 0 1-2 2h-3m-8 0H5a2 2 0 0 1-2-2v-3M8 16l6-6M9 15c-4.4-6.3 3.8-6.8 7.7-8.2C16.6 12 16.2 18 9 15Z"/></svg>
                         </div>
 
                         <p class="result-title" id="diseaseCardTitle">
@@ -219,7 +202,7 @@
                     <div class="result-card">
 
                         <div class="result-icon">
-                            🎯
+                            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>
                         </div>
 
                         <p class="result-title" data-i18n="diagnosis.confidence_label">
@@ -348,9 +331,7 @@
 
                     <div class="chat-message ai-message">
 
-                        <div class="message-avatar">
-                            🌱
-                        </div>
+                        <div class="message-avatar" aria-hidden="true"></div>
 
                         <div class="message-content">
 
@@ -414,7 +395,7 @@
                 <div class="feature-card">
 
                     <div class="feature-icon">
-                        🖼️
+                        <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m3.5 17 4.3-4.4a1.8 1.8 0 0 1 2.6 0l2.9 3 1.9-1.9a1.8 1.8 0 0 1 2.6 0l3.1 3.2"/><circle cx="15" cy="9" r="1.5"/></svg>
                     </div>
 
                     <h3 data-i18n="about.stage1_title">1. Upload Image</h3>
@@ -429,7 +410,7 @@
                 <div class="feature-card">
 
                     <div class="feature-icon">
-                        🧠
+                        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V5a2 2 0 0 1 2-2h3m8 0h3a2 2 0 0 1 2 2v3m0 8v3a2 2 0 0 1-2 2h-3m-8 0H5a2 2 0 0 1-2-2v-3M8 16l6-6M9 15c-4.4-6.3 3.8-6.8 7.7-8.2C16.6 12 16.2 18 9 15Z"/></svg>
                     </div>
 
                     <h3 data-i18n="about.stage2_title">2. CNN Diagnosis</h3>
@@ -445,7 +426,7 @@
                 <div class="feature-card">
 
                     <div class="feature-icon">
-                        📚
+                        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6C10 4 5 4 2 5v14c3-1 8-1 10 1 2-2 7-2 10-1V5c-3-1-8-1-10 1Zm0 0v14"/></svg>
                     </div>
 
                     <h3 data-i18n="about.stage3_title">3. Knowledge Retrieval</h3>
@@ -461,7 +442,7 @@
                 <div class="feature-card">
 
                     <div class="feature-icon">
-                        💬
+                        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 19 3 22l1-6a9 9 0 1 1 4 3Z"/><path d="M8 10h8m-8 4h5"/></svg>
                     </div>
 
                     <h3 data-i18n="about.stage4_title">4. AI Guidance</h3>
@@ -488,9 +469,10 @@
 
         <div class="footer-content">
 
-            <div class="logo">
-                🌱 <span>CropCure AI</span>
-            </div>
+            <a href="#home" class="logo" dir="ltr">
+                <img src="leaf.svg" width="44" height="44" alt="">
+                <span data-i18n="nav.brand">CropCure <b>AI</b></span>
+            </a>
 
             <p data-i18n="common.footer_desc">
                 AI-powered crop disease diagnosis and agricultural assistance for Indian farmers.
