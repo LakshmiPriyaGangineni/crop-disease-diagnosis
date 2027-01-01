@@ -1,8 +1,10 @@
 """Root entrypoint to run the unified CropCure AI frontend and backend."""
 
 import sys
+from pathlib import Path
 
 from backend.app import app, init_model
+from backend.suppliers import configure_quick_start
 
 
 def launch_browser():
@@ -10,6 +12,7 @@ def launch_browser():
     import webbrowser
     from werkzeug.serving import make_server
 
+    configure_quick_start(Path(__file__).with_name(".env"))
     with make_server("127.0.0.1", 5000, app, threaded=True) as server:
         url = "http://localhost:5000/"
         print(f"CropCure AI is running at {url}. Press Ctrl+C to stop.", flush=True)

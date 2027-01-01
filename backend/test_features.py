@@ -119,6 +119,41 @@ def test_auth_local_defaults_and_overrides(client, monkeypatch):
     assert client.get(route).json == {"url": ""}
 
 
+@pytest.mark.parametrize("pooler", ["", "-pooler"])
+def test_local_login_with_matching_database(client, monkeypatch, pooler):
+    monkeypatch.delenv("NEON_AUTH_BASE_URL", raising=False)
+    monkeypatch.setenv("NEON_AUTH_JWKS_URL", suppliers.LOCAL_JWKS_URL)
+    endpoint = suppliers.LOCAL_AUTH_URL.replace(".neonauth.", pooler + ".")
+    database = endpoint.replace("https://", "postgresql://user:password@").removesuffix("/auth")
+    monkeypatch.setenv("DATABASE_URL", database + "?sslmode=require")
+    assert client.get("/api/auth/config").json == {"url": suppliers.LOCAL_AUTH_URL}
+    monkeypatch.setenv("DATABASE_URL", database + "_other")
+    assert client.get("/api/auth/config").json == {"url": ""}
+    monkeypatch.setenv("DATABASE_URL", database)
+    monkeypatch.setenv("NEON_AUTH_JWKS_URL", "https://other.example/jwks")
+    assert client.get("/api/auth/config").json == {"url": ""}
+
+
+@pytest.mark.parametrize("has_env", [False, True])
+def test_windows_launcher_isolates_fresh_zip_only(client, monkeypatch, tmp_path, has_env):
+    import os
+
+    custom = "https://other.example/db/auth"
+    database = "postgresql://other.example/db"
+    monkeypatch.setenv("NEON_AUTH_BASE_URL", custom if has_env else "")
+    monkeypatch.setenv("NEON_AUTH_JWKS_URL", custom + "/.well-known/jwks.json")
+    monkeypatch.setenv("DATABASE_URL", database)
+    env = tmp_path / ".env"
+    if has_env:
+        env.write_text("NEON_AUTH_BASE_URL=" + custom)
+    suppliers.configure_quick_start(env)
+    expected = custom if has_env else suppliers.LOCAL_AUTH_URL
+    assert client.get("/api/auth/config").json == {"url": expected}
+    assert os.getenv("NEON_AUTH_JWKS_URL") == expected + "/.well-known/jwks.json"
+    assert os.getenv("DATABASE_URL") == (database if has_env else None)
+    assert env.exists() == has_env
+
+
 def test_language_catalog(client):
     choices = client.get("/languages").json["languages"]
     assert len(choices) == len(LANGUAGES) == 23

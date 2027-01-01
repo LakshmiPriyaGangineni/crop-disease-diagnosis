@@ -18,6 +18,7 @@ COLUMNS = ", ".join(FIELDS)
 
 # Public browser endpoint for the CropCure project. No database credentials.
 LOCAL_AUTH_URL = "https://ep-tiny-water-brh8u2o1.neonauth.c-6.ap-southeast-1.aws.neon.tech/neondb/auth"
+LOCAL_JWKS_URL = LOCAL_AUTH_URL + "/.well-known/jwks.json"
 
 
 class Unavailable(Exception):
@@ -53,6 +54,33 @@ def unavailable(_exc):
     return jsonify(error="unavailable"), 503
 
 
+def matches_cropcure_database(database_url):
+    """Recognize the direct and pooled connections for this exact Neon branch."""
+    auth = urlsplit(LOCAL_AUTH_URL)
+    hosts = {auth.hostname.replace(".neonauth.", suffix) for suffix in (".", "-pooler.")}
+    try:
+        database = urlsplit(database_url)
+        return (database.scheme in {"postgres", "postgresql"}
+                and database.hostname in hosts
+                and database.path == auth.path.removesuffix("/auth"))
+    except ValueError:
+        return False
+
+
+def configure_quick_start(env_file):
+    """Use CropCure's public login in the local launcher for an unconfigured ZIP."""
+    if env_file.exists():
+        return
+    # Never pair the bundled issuer with a database inherited from another app.
+    database = os.getenv("DATABASE_URL")
+    if database and not matches_cropcure_database(database):
+        del os.environ["DATABASE_URL"]
+        print("Ignoring an unrelated database for this session. Configure .env to use your own project.")
+    os.environ["NEON_AUTH_BASE_URL"] = LOCAL_AUTH_URL
+    os.environ["NEON_AUTH_JWKS_URL"] = LOCAL_JWKS_URL
+    print("Using CropCure's public Neon Auth service for this local session.")
+
+
 def auth_base_url():
     configured = os.getenv("NEON_AUTH_BASE_URL", "").strip().rstrip("/")
     if configured:
@@ -64,9 +92,11 @@ def auth_base_url():
         except ValueError:
             pass
         return ""
-    # Only use the local default for a direct loopback connection. Never
-    # associate a separately configured database with an implicit issuer.
-    if (not os.getenv("DATABASE_URL") and not os.getenv("NEON_AUTH_JWKS_URL")
+    # An unrelated database or signing-key provider needs its own explicit issuer.
+    database = os.getenv("DATABASE_URL", "").strip()
+    jwks = os.getenv("NEON_AUTH_JWKS_URL", "").strip()
+    if ((not database or matches_cropcure_database(database))
+            and jwks in {"", LOCAL_JWKS_URL}
             and request.remote_addr in {"127.0.0.1", "::1"}
             and urlsplit("//" + request.host).hostname in {"localhost", "127.0.0.1", "::1"}):
         return LOCAL_AUTH_URL
@@ -93,7 +123,7 @@ def owner_id():
     if not base:
         raise Unavailable()
     issuer = "https://" + urlsplit(base).netloc
-    url = os.getenv("NEON_AUTH_JWKS_URL") or base + "/.well-known/jwks.json"
+    url = os.getenv("NEON_AUTH_JWKS_URL", "").strip() or base + "/.well-known/jwks.json"
     try:
         key = signing_keys(url).get_signing_key_from_jwt(auth.token)
         claims = jwt.decode(auth.token, key.key, algorithms=["EdDSA"],
