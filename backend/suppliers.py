@@ -16,6 +16,9 @@ FIELDS = {"store": (2, 100), "address": (3, 200), "city": (2, 80),
           "state": (2, 80), "phone": (10, 10), "pin": (6, 6)}
 COLUMNS = ", ".join(FIELDS)
 
+# Public browser endpoint for the CropCure project. No database credentials.
+LOCAL_AUTH_URL = "https://ep-tiny-water-brh8u2o1.neonauth.c-6.ap-southeast-1.aws.neon.tech/neondb/auth"
+
 
 class Unavailable(Exception):
     pass
@@ -50,9 +53,31 @@ def unavailable(_exc):
     return jsonify(error="unavailable"), 503
 
 
+def auth_base_url():
+    configured = os.getenv("NEON_AUTH_BASE_URL", "").strip().rstrip("/")
+    if configured:
+        try:
+            url = urlsplit(configured)
+            if (url.scheme == "https" and url.hostname and not url.username
+                    and not url.password and not url.query and not url.fragment):
+                return configured
+        except ValueError:
+            pass
+        return ""
+    # Only use the local default for a direct loopback connection. Never
+    # associate a separately configured database with an implicit issuer.
+    if (not os.getenv("DATABASE_URL") and not os.getenv("NEON_AUTH_JWKS_URL")
+            and request.remote_addr in {"127.0.0.1", "::1"}
+            and urlsplit("//" + request.host).hostname in {"localhost", "127.0.0.1", "::1"}):
+        return LOCAL_AUTH_URL
+    return ""
+
+
 @suppliers.get("/api/auth/config")
 def auth_config():
-    return jsonify(url=os.getenv("NEON_AUTH_BASE_URL", ""))
+    response = jsonify(url=auth_base_url())
+    response.headers["Cache-Control"] = "no-store"
+    return response
 
 
 @lru_cache(maxsize=2)
@@ -64,8 +89,8 @@ def owner_id():
     auth = request.authorization
     if not auth or auth.type != "bearer" or not auth.token:
         return None
-    base = os.getenv("NEON_AUTH_BASE_URL", "").rstrip("/")
-    if not base.startswith("https://"):
+    base = auth_base_url()
+    if not base:
         raise Unavailable()
     issuer = "https://" + urlsplit(base).netloc
     url = os.getenv("NEON_AUTH_JWKS_URL") or base + "/.well-known/jwks.json"

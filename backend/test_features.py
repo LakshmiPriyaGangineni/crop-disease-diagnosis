@@ -93,6 +93,32 @@ def test_public_config_and_directory(client, monkeypatch):
     assert client.get("/shops/search?location=पुणे").json["location"] == "पुणे"
 
 
+def test_signin_script_shipped_on_every_page(client):
+    for page in FRONTEND.glob("*.html"):
+        assert 'src="account.bundle.js"' in page.read_text(encoding="utf-8")
+    response = client.get("/account.bundle.js")
+    assert response.status_code == 200
+    assert b"/api/auth/config" in response.data
+
+
+def test_auth_local_defaults_and_overrides(client, monkeypatch):
+    for key in ("NEON_AUTH_BASE_URL", "NEON_AUTH_JWKS_URL", "DATABASE_URL"):
+        monkeypatch.delenv(key, raising=False)
+    route = "/api/auth/config"
+    for host in ("localhost", "127.0.0.1"):
+        response = client.get(route, base_url=f"http://{host}:5000")
+        assert response.json == {"url": suppliers.LOCAL_AUTH_URL}
+        assert response.headers["Cache-Control"] == "no-store"
+    assert client.get(route, base_url="https://other.example").json == {"url": ""}
+    assert client.get(route, environ_overrides={"REMOTE_ADDR": "192.0.2.11"}).json == {"url": ""}
+    monkeypatch.setenv("DATABASE_URL", "postgresql://other.example/db")
+    assert client.get(route).json == {"url": ""}
+    monkeypatch.setenv("NEON_AUTH_BASE_URL", "https://other.example/db/auth/")
+    assert client.get(route).json == {"url": "https://other.example/db/auth"}
+    monkeypatch.setenv("NEON_AUTH_BASE_URL", "postgresql://user:secret@other.example/db")
+    assert client.get(route).json == {"url": ""}
+
+
 def test_language_catalog(client):
     choices = client.get("/languages").json["languages"]
     assert len(choices) == len(LANGUAGES) == 23

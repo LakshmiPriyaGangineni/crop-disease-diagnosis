@@ -86,7 +86,9 @@ Metrics evaluated on the holdout unified test split of **1,903 test images** (`r
 
 ## Setup
 
-Use Python 3.10–3.12 and Node.js 20 or newer. Run these commands in the project root. Activate the virtual environment using the command for your platform.
+Use Python 3.10–3.12. For Windows, extract the entire project, stop any previous server on port 5000, then double-click **Start-CropCure.cmd**. It installs the web dependencies in a local virtual environment if needed, starts Flask and opens [localhost:5000](http://localhost:5000/). Keep its window open. The first run and sign-in require internet access.
+
+For the full machine learning dependencies, run these commands in the project root. Activate the virtual environment using the command for your platform.
 
 ```sh
 python -m venv .venv
@@ -96,11 +98,15 @@ source .venv/bin/activate
 # .venv\Scripts\Activate.ps1
 
 python -m pip install -r requirements.txt
-npm ci
-npm run build
 ```
 
-The build bundles the pinned Neon Auth client into `frontend/account.bundle.js`. Rebuild whenever `client/account.js` changes. The download includes this bundle.
+The repository includes the built Neon Auth client in `frontend/account.bundle.js`. Only developers changing `client/account.js` or its dependencies need Node.js 20 or newer. Run `npm ci` and `npm run build`, then commit the updated bundle with the source.
+
+### Local sign-in
+
+Open the Flask site at [localhost:5000](http://localhost:5000/). Opening an HTML file directly or using a static server such as Live Server skips the Flask API. Select **Sign in** and choose **Create account** for a new email address or **Continue with Google**. If you previously ran an older copy, restart Flask and refresh with Ctrl+F5.
+
+On a direct loopback connection without any database or auth settings, sign-in uses CropCure's public development Neon Auth endpoint. These are real accounts. For an independent project, set your own `NEON_AUTH_BASE_URL` before signing up. If you configure a database or custom JWKS URL, configure its matching Auth URL too. Supplier storage still needs `DATABASE_URL`. The local default is disabled for hosted sites.
 
 ### Configure Neon
 
