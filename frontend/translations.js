@@ -24,7 +24,15 @@ function translateDisease(name, lang = activeLanguage) {
 
 function applyTranslations(lang = activeLanguage, root = document) {
     for (const element of root.querySelectorAll("[data-i18n]")) {
-        element.textContent = t(element.dataset.i18n, lang);
+        const key = element.dataset.i18n;
+        const value = t(key, lang);
+        if (key === "nav.brand" && value.endsWith(" AI")) {
+            const suffix = document.createElement("b");
+            suffix.textContent = "AI";
+            element.replaceChildren(value.slice(0, -2), suffix);
+        } else {
+            element.textContent = value;
+        }
     }
     for (const element of root.querySelectorAll("[data-i18n-placeholder]")) {
         element.placeholder = t(element.dataset.i18nPlaceholder, lang);
